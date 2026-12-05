@@ -8,24 +8,21 @@ A solo 2D pixel-art puzzle-platformer for PC, made in Unity for the **Unity Game
 |---|---|
 | **Genre** | 2D puzzle-platformer, time-loop heist |
 | **Platform** | PC (Windows build) |
-| **Engine** | Unity 6000.6.1f1, 2D |
+| **Engine** | Unity 6000.6.1f1, Universal 2D |
 | **Team** | Solo project |
-| **Session length** | 1–4 minutes per level, 6 levels |
+| **Content** | 6 levels, 2 hazards, 1 unlockable gadget, 3-star ranking |
 
 ---
 
-## 1. Concept pitch (3-minute version)
+## 1. Concept pitch
 
 **One sentence:** You are a thief who can rewind time by 30 seconds at most, but your previous run does not disappear, it becomes a clone that repeats your exact moves, so you cooperate with yourself to crack the vault.
 
-**Hook.** A heist usually needs a crew: one person on the switch, one holding the door, one stealing the loot. In Rewind Heist *you are the whole crew*. You play a run, press rewind, and your first run becomes a "ghost" that does exactly what you did. Then you play again, alongside it, and then again with two ghosts, three ghosts.
+**Hook.** A heist usually needs a crew: one person on the switch, one holding the door, one stealing the loot. In Rewind Heist *you are the whole crew*. You play a run, press rewind, and your first run becomes a "ghost" that does exactly what you did. Then you play again alongside it, and then again with two ghosts.
 
-**Example puzzle.** The vault door only stays open while a pressure plate is held down, and the plate is far from the door. Run 1: stand on the plate and wait. Rewind. Run 2: your ghost holds the plate, you walk through the open door, grab the gem and leave.
+**Example puzzle.** The vault door only stays open while a pressure plate is held down, and the plate is far from the door. Run 1: stand on the plate. Rewind. Run 2: your clone holds the plate, you walk through the open door, grab the gem and leave.
 
-**Why it works solo:**
-- The game has **one core idea** (record your inputs, replay them as clones) and every level is a new combination of the same few parts: buttons, doors, plates, guards, lasers.
-- Pixel-art style with small sprites, so all art is simple and consistent.
-- Clones are the same character recoloured, so no extra animation work.
+**Why it works solo:** one core idea (record inputs, replay them as clones). Every level is a new combination of the same few parts: plates, doors, lasers, guards, gems.
 
 ---
 
@@ -35,13 +32,11 @@ A solo 2D pixel-art puzzle-platformer for PC, made in Unity for the **Unity Game
 Start a loop (clones from earlier loops replay from the start)
       │
       ▼
-Play your run: move, jump, press buttons, grab the gem
+Play your run: move, jump, stand on plates, grab the gem
       │
-      ├── Caught / ran out of time ──► the loop restarts (recorded clones stay)
-      │
-      ├── Press R ──► this run is saved as a new clone, a new loop begins
-      │
-      └── Gem taken and exit reached ──► level complete, stars awarded
+      ├── Touched a laser / caught by a guard ──► the run restarts (clones stay)
+      ├── Press R or time runs out ──► the run becomes a clone, a new loop begins
+      └── Gem taken and exit reached ──► level complete, 1-3 stars
 ```
 
 ---
@@ -52,182 +47,154 @@ Play your run: move, jump, press buttons, grab the gem
 | Action | Keys |
 |---|---|
 | Move | `A` / `D` or `←` / `→` |
-| Jump (hold for higher jump) | `Space` |
+| Jump (hold for a higher jump) | `Space` |
+| Double jump (after the gadget is unlocked) | `Space` again in the air |
 | **Rewind: save this run as a clone and start a new loop** | `R` |
 | Restart the whole level (delete all clones) | `T` |
-| Pause | `Esc` |
+| Pause menu | `Esc` |
 
 ### 3.2 The rewind system
 - The game records the player's **inputs on every physics step** (move direction, jump pressed, jump held).
-- When the player presses `R` (or the loop timer of 30 seconds ends), the recording is given to a new **clone**. Everyone returns to the start and the loop begins again.
-- A clone replays the recorded inputs exactly, so it jumps and walks the same way the player did.
-- Clones can press buttons, stand on plates, collect the gem and trigger lasers, just like the player.
-- The number of clones is limited (2 in the first levels, 3 later), so the player has to plan each run.
+- When the player presses `R` (or the 30 second loop timer ends), the recording is given to a new **clone**. Everyone returns to the start and the loop begins again.
+- A clone replays the recorded inputs through the same movement script as the player, so it jumps and walks the same way. When its recording ends it keeps standing still, so it can hold a plate.
+- Clones can press plates and collect the gem. Lasers and guards ignore clones, they only catch the live player.
+- At most 2 clones exist at the same time.
 
 ### 3.3 Level objects
 | Object | Behaviour |
 |---|---|
-| **Button** | Pressed for a short time, toggles a door or laser. |
-| **Pressure plate** | Active only while somebody (player or clone) stands on it. |
-| **Door** | Opens when its button or plate is active. |
-| **Laser** | Kills the one who touches it (loop restarts). Can be switched off by a button. |
-| **Guard** | Patrols a platform and has a vision zone. If it sees the player or any clone, the loop fails. |
-| **Gem** | Must be collected by the player or any clone in the same loop in order to finish. |
-| **Exit** | Opens the level end, but only for the live player. |
+| **Pressure plate** | Active only while the player or a clone stands on it. |
+| **Door** | Opens while its plate is active. Some doors need several plates at once. |
+| **Laser** | Deadly beam. Switched off while its plate is pressed. Touching it restarts the run. |
+| **Guard** | Patrols back and forth. Catching the live player restarts the run. Resets with every loop, so clones can rely on it. |
+| **Gem** | Must be collected by the player or any clone in the current loop. It comes back on every new loop. |
+| **Exit** | Works only for the live player and only when all gems are collected. |
 
 ### 3.4 Win / lose
-- **Win:** the gem is collected and the live player reaches the exit.
-- **Lose (loop fails):** the player or a clone touches a laser or is seen by a guard, or time runs out. The loop restarts instantly, clones stay.
+- **Win:** all gems collected (by anyone) and the live player reaches the exit.
+- **Run fails:** laser or guard touches the player. The run restarts, clones stay.
 
 ---
 
 ## 4. Progression and saved data
 
-**Levels.** 6 levels with a slow ramp of difficulty. Each level unlocks the next.
-
 | # | Name | New element |
 |---|---|---|
-| 1 | Warm-up | Move, jump, gem, exit (tutorial) |
-| 2 | Two of Me | Button + door, first clone |
-| 3 | Hold the Line | Pressure plate (clone has to stay on it) |
-| 4 | Red Beams | Lasers that a button switches off |
-| 5 | Night Shift | Guard with vision zone |
-| 6 | The Vault | Everything together, 3 clones needed |
+| 1 | First Loop | Plate + door, first clone |
+| 2 | Two Keys | One door that needs two plates, plate on a ledge |
+| 3 | High Ledge | Clones climb platforms |
+| 4 | Laser Hall | Lasers switched off by plates; beating it unlocks the **Double Jump** gadget |
+| 5 | Guard Duty | Guard patrol: a clone fetches the gem, the player takes the bridge |
+| 6 | The Vault | Everything together, double jump required |
 
-**Skills and rewards:**
-- **Stars (1–3)** per level, for using few clones and finishing fast.
-- Stars unlock gadgets: **Double Jump** (a new movement skill) and **+1 clone slot**.
-- Levels get harder over time as new objects appear.
+- Each level unlocks the next one.
+- **Stars (1–3):** 1 for finishing, 2 for finishing within 1.5x the par time, 3 for finishing within the par time using at most the par number of clones.
+- **Gadget:** beating level 4 ("Laser Hall") unlocks the double jump for all later runs (clones use it too).
 
-**Saved between sessions (JSON file in `Application.persistentDataPath`):**
-- unlocked levels, stars and best time per level
-- unlocked gadgets
-- all settings (see below)
+**Saved between sessions** (JSON in `PlayerPrefs`, see `SaveSystem.cs`): unlocked levels, stars and best time per level, the gadget, and all settings.
 
 ---
 
 ## 5. UI, menus and settings
 
-**Main menu:** Play / Continue, Level select, Settings, Quit.
+- **Main menu:** Start / Continue, Level select (with stars and locked levels), Settings, Quit.
+- **HUD:** clones used / available, loop timer, level name, controls hint.
+- **Pause menu (`Esc`):** Resume, Restart level, Settings, Main menu.
+- **Result screen:** stars, time, best time, clones used, next level / restart / menu.
+- **Settings (all saved):** master / music / effects volume, fullscreen, window size, screen shake, reset progress.
 
-**In-game HUD:** loop timer, number of clones used / available, gem status icon, level name.
-
-**Pause menu:** Resume, Restart level, Settings, Back to menu.
-
-**Settings (saved between sessions):**
-- Master / Music / SFX volume
-- Fullscreen on/off and resolution
-- Screen shake on/off
-- Clone transparency (so the player can adjust visibility)
-
-The UI uses `Canvas Scaler → Scale With Screen Size` and anchors, so it adapts to different resolutions and aspect ratios.
+The canvas uses `Canvas Scaler → Scale With Screen Size` and centered anchors, so the UI adapts to different resolutions and aspect ratios.
 
 ---
 
 ## 6. Visual and audio style
 
-- **Style:** pixel art with a limited palette. Dark purple walls, cyan thief, violet semi-transparent clones, red guards and lasers, gold gem, green exit. Sprites are 16×16 (doors 16×32), imported with Point filter and 16 pixels per unit.
-- **Rewind effect:** short screen flash and a "tape" sound when pressing `R`.
-- **Clone look:** same sprite as the player, recoloured and slightly transparent, so the player always knows who is who.
-- **Audio:** chiptune music loop, jump, button click, door, laser, rewind and fail sounds. Sounds will be generated or taken from free CC0 libraries (credits in `CREDITS.md`).
+- **Style:** pixel art with a limited palette. Dark purple walls, cyan thief, violet semi-transparent clones, red guard and lasers, gold gem, green exit. Sprites are imported with Point filter and 16 pixels per unit, tiles are painted on a Tilemap with a Composite Collider.
+- **Audio:** the chiptune music loop and all sound effects (jump, plate, gem, rewind, fail, win, click) are **generated from code** at start (`AudioManager.cs`), so there are no audio files and no licensing issues.
+- **Feedback:** screen shake when caught (can be turned off), laser pulse, stars on the result screen.
 
 ---
 
-## 7. Technical plan
+## 7. Technical overview
 
 **Controls:** Unity Input Manager (`Horizontal`, `Jump` axes) plus `R`, `T` and `Esc` keys.
 
-**Key scripts**
-
 | Script | Responsibility |
 |---|---|
-| `InputFrame` | A small struct with one physics step of input (move, jump pressed, jump held) |
-| `PlayerInputReader` | Reads keyboard and produces an `InputFrame` for each physics step |
-| `PlayerMotor` | Movement and jumping with a `Rigidbody2D`. Shared by the player and the clones |
+| `InputFrame` | One physics step of input (move, jump pressed, jump held) |
+| `PlayerInputReader` | Reads the keyboard and produces an `InputFrame` |
+| `PlayerMotor` | Movement, jump, double jump with a `Rigidbody2D`. Shared by the player and the clones |
 | `LivePlayer` | Reads input, moves the motor and records every `InputFrame` |
 | `CloneReplayer` | Replays a recorded list of `InputFrame` through its own motor |
-| `TimeLoopManager` | Starts loops, spawns clones, resets the level, limits clones, loop timer |
-| `Button`, `PressurePlate`, `Door`, `Laser` | Level logic that reacts to the player or clones and resets with each loop |
-| `Guard` | Patrol and vision check |
-| `LevelManager` | Gem and exit logic, stars, level completion |
-| `SaveSystem` | JSON load/save of progress and settings |
-| `SettingsManager` | Applies volume, fullscreen, etc. |
-| `MainMenu` / `HUD` / `PauseMenu` | UI |
+| `TimeLoopManager` | Starts loops, spawns clones, handles rewind / restart / failed run, loop timer |
+| `PressurePlate`, `Door`, `Gem`, `ExitGate` | Level logic, resets with each loop |
+| `Laser`, `Guard` | Hazards that restart the run of the live player |
+| `LevelFlow` | Level title, par time, stars, saving the result, result screen |
+| `MainMenu`, `PauseMenu`, `SettingsPanel`, `UiFactory` | Menus built from code on a scaling canvas |
+| `SaveSystem`, `GameSettings`, `LevelCatalog`, `GameEvents` | Saved data, settings, level names, small event hub |
+| `AudioManager`, `CameraShake` | Generated sound and music, screen shake |
+| `DevAutoplay` (editor only) | Test bot that plays the intended solution of every level |
+| `RewindHeistBuilder` (Editor) | Builds the 6 levels and the menu from ASCII maps, sets the build settings, makes the Windows build |
 
-**Important design choice:** the player and the clones use the **same `PlayerMotor`**. The only difference is where the input comes from (keyboard or a recording). This keeps the clones accurate and the code short.
-
-**Physics layers:** `Player`, `Clone`, `Ground`. Player and Clone layers ignore each other so they do not push each other around.
-
-**Planned folder structure**
-
+### Folder structure
 ```
-Assets/
-├── _Project/
-│   ├── Scripts/
-│   │   ├── Player/        (InputFrame, PlayerInputReader, PlayerMotor, LivePlayer)
-│   │   ├── TimeLoop/      (CloneReplayer, TimeLoopManager)
-│   │   ├── LevelObjects/  (Button, PressurePlate, Door, Laser, Guard)
-│   │   ├── Systems/       (LevelManager, SaveSystem, SettingsManager)
-│   │   └── UI/
-│   ├── Prefabs/
-│   ├── Scenes/            (MainMenu, Level_01 … Level_06)
-│   ├── Art/
-│   │   └── Sprites/
-│   ├── Audio/
-│   └── Settings/
-└── ThirdParty/
+Assets/_Project/
+  Art/        Sprites, Tiles, Palettes
+  Editor/     RewindHeistBuilder (level generator and build menu)
+  Prefabs/    Clone
+  Scenes/     MainMenu, Level_01 ... Level_06, Template/LevelTemplate
+  Scripts/    Core, Player, TimeLoop, LevelObjects, UI, Audio, CameraFx
 ```
 
-**Code style:** C# conventions throughout: `PascalCase` for classes and methods, `_camelCase` for private fields, one class per file, namespace `RewindHeist`, no copy-pasted code left in a foreign style.
+### Code style
+C# with `RewindHeist` namespace, one class per file, `_camelCase` private fields, `[SerializeField]` instead of public fields, small single-purpose scripts.
 
-**Version control:** `main` is always buildable. Work happens in short feature branches (`feature/time-loop`, `feature/save-system`), small commits with clear messages.
+### Building the levels
+`Rewind Heist → Build Levels And Menu` in the Unity menu regenerates all scenes from the ASCII maps in `RewindHeistBuilder.cs` (legend: `#` wall, `=` platform, `S` start, `a-c` plates, `A-C` doors, `1-3` lasers, `G` gem, `g` guard, `E` exit). `Rewind Heist → Build Windows Player` makes the `.exe` in `Builds/RewindHeist/`.
 
 ---
 
-## 8. Development plan (by milestone)
+## 8. Course criteria mapping
 
-| Milestone | Goal | Done when |
-|---|---|---|
-| **1. Concept** | Repo, README, pitch | Unity project on GitHub, this README, 3-min pitch ready |
-| **2. Core prototype** | Player movement + rewind and clones in a grey-box level | Move, jump, press `R`, clone repeats the run exactly |
-| **3. Vertical slice** | Levels 1–3, buttons, doors, plates, HUD, main menu | Playable from menu to level end, basic save |
-| **4. Content** | Lasers, guards, levels 4–6, gadgets, settings with saving | Full progression and persistent data |
-| **5. Final** | Polish, bug fixing, audio, Windows build | Stable build, clean project structure, README with screenshots |
-
----
-
-## 9. Mapping to the project criteria
-
-| Criterion | How Rewind Heist covers it |
+| Criterion | Where it is covered |
 |---|---|
-| Source Control | This GitHub repository, Unity project committed |
-| Concept pitch | Section 1, 3-minute pitch |
-| Inputs | A/D + Space + R, simple, jump buffer and coyote time for responsive feel |
-| Mechanics | Input recording, clones, buttons, plates, doors, lasers, guards |
-| Progress | 6 levels with rising difficulty, stars, unlockable gadgets, saved progress |
-| Visuals | One consistent pixel-art style and palette |
-| UI | Main menu, HUD, pause menu, scalable canvas |
-| Settings | Volume, fullscreen, shake, clone transparency, all saved |
-| Content | 6 levels, 5 interactive object types, 2 hazards (laser, guard), gadgets |
-| Build | Windows PC build |
-| Project structure | Section 7, folders by type |
-| Code style | One consistent C# style |
-| Bonus | The "cooperate with your past self" mechanic and the input-recording system |
+| Source control | Git repository on GitHub, regular commits |
+| Concept pitch | Section 1 and the pitch presentation |
+| Inputs | Keyboard: move, jump, rewind, restart, pause, double jump |
+| Mechanics | Input recording and replay, clones, plates, doors, lasers, guard, double jump, stars |
+| Progress | Unlockable levels, stars, best times, gadget, saved between sessions |
+| Visuals | Pixel art, tilemap levels, animated characters, laser pulse, screen shake |
+| UI | Main menu, level select, HUD, pause menu, result screen, scaling canvas |
+| Settings | Volumes, fullscreen, window size, screen shake, saved between sessions |
+| Content | 6 levels, 2 hazard types, plates and multi-plate doors, 1 unlockable gadget |
+| Build | Windows (PC) build |
+| Project structure | `Assets/_Project/...` folders above |
+| Code style | Conventions above |
 
 ---
 
-## 10. Scope control (if time runs short)
+## 9. How to play and test
 
-Cut in this order, the game stays complete without them:
-1. Guard enemy (lasers are enough for hazards)
-2. Double Jump gadget
-3. Level 6
-4. Clone transparency and screen shake options
+**Walkthrough** (every level: collect the gem, reach the green exit):
 
-**Stretch goals (only if everything above is done):** a level editor with shareable level codes, ghost replay of the best run, time-attack mode.
+| # | Solution |
+|---|---|
+| 1 | Walk to the plate, press `R`. The clone holds the plate, the door opens, walk to the gem and the exit. |
+| 2 | Run 1: stand on the plate on the floor, `R`. Run 2: jump onto the small ledge and stand on its plate, `R`. Run 3: walk under the ledge, through the door to the exit. |
+| 3 | Run 1: jump onto the ledge, stand on its plate, `R`. Run 2: go through the door, jump onto the second ledge for the gem, then to the exit. |
+| 4 | Run 1: stand on the first plate, `R`. Run 2: walk through the first laser (switched off) and stand on the second plate, `R`. Run 3: walk through both lasers, take the gem, exit. |
+| 5 | Run 1: stand on the plate at the start, `R`. Run 2: walk to the gem (the guard cannot hurt clones), wait, `R`. Run 3: jump up the two platforms (bridge) above the guard, walk to the door and the exit. |
+| 6 | Needs the double jump. Run 1: double jump (`Space` twice) onto the high ledge and stand on its plate, `R`. Run 2: stand on the floor plate, `R`. Run 3: go through the door and the switched-off laser, take the gem, wait until the guard walks to the left and jump over it to the exit. |
+
+**Testing tips**
+- Open the Windows build (`Builds/RewindHeist/RewindHeist.exe`) or press Play in the `MainMenu` scene.
+- In the main menu press **F9** to unlock all levels and the double jump gadget.
+- Close and start the game again to check that progress, stars and settings are saved.
+- Resize the window or change its size in Settings to check that the UI adapts.
+- `Rewind Heist → Run Autoplay Test` in the Unity menu starts a bot that plays the intended solution of all 6 levels and writes `PASSED` / `FAILED` lines to `build_log.txt` (editor-only, it is not part of the build).
 
 ---
 
-## 11. Credits
+## 10. Credits
 
-Design, programming and pixel art: solo. Third-party audio and assets will be listed in `CREDITS.md`.
+Solo project. Art, code and audio were made for this course project. Sprites were generated procedurally, all sounds are generated at runtime.

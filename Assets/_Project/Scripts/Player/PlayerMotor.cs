@@ -26,6 +26,7 @@ namespace RewindHeist
         private Rigidbody2D _rb;
         private float _coyoteTimer;
         private float _jumpBufferTimer;
+        private int _airJumpsLeft;
 
         public bool IsGrounded { get; private set; }
         public Vector2 Velocity => _rb.linearVelocity;
@@ -44,6 +45,12 @@ namespace RewindHeist
             _coyoteTimer = IsGrounded ? _coyoteTime : _coyoteTimer - dt;
             _jumpBufferTimer = input.JumpPressed ? _jumpBufferTime : _jumpBufferTimer - dt;
 
+            if (IsGrounded)
+            {
+                // The double jump gadget is unlocked by beating a level, see SaveSystem.
+                _airJumpsLeft = SaveSystem.DoubleJumpUnlocked ? 1 : 0;
+            }
+
             Vector2 velocity = _rb.linearVelocity;
             velocity.x = input.Move * _moveSpeed;
 
@@ -52,6 +59,14 @@ namespace RewindHeist
                 velocity.y = _jumpSpeed;
                 _jumpBufferTimer = 0f;
                 _coyoteTimer = 0f;
+                GameEvents.RaiseJumped();
+            }
+            else if (input.JumpPressed && !IsGrounded && _airJumpsLeft > 0)
+            {
+                velocity.y = _jumpSpeed;
+                _airJumpsLeft--;
+                _jumpBufferTimer = 0f;
+                GameEvents.RaiseJumped();
             }
             else if (!input.JumpHeld && velocity.y > 0f)
             {
@@ -68,6 +83,7 @@ namespace RewindHeist
             _rb.linearVelocity = Vector2.zero;
             _coyoteTimer = 0f;
             _jumpBufferTimer = 0f;
+            _airJumpsLeft = 0;
         }
 
         private void OnDrawGizmosSelected()

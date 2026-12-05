@@ -35,6 +35,11 @@ namespace RewindHeist
 
         private void Update()
         {
+            if (Time.timeScale == 0f)
+            {
+                return;
+            }
+
             if (Input.GetKeyDown(_rewindKey))
             {
                 RewindToNextLoop();
@@ -64,6 +69,14 @@ namespace RewindHeist
                 _clones.Add(clone);
             }
 
+            GameEvents.RaiseRewound();
+            StartLoop();
+        }
+
+        /// <summary>The live player was caught (laser or guard): the run starts over, no clone is made.</summary>
+        public void FailLoop()
+        {
+            GameEvents.RaisePlayerFailed();
             StartLoop();
         }
 

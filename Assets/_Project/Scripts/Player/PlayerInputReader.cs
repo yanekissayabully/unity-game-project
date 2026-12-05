@@ -18,8 +18,16 @@ namespace RewindHeist
             }
         }
 
+        /// <summary>Set only by the editor autoplay test (DevAutoplay). Always null in a real game.</summary>
+        public static InputFrame? TestOverride;
+
         public InputFrame ReadFrame()
         {
+            if (TestOverride.HasValue)
+            {
+                return TestOverride.Value;
+            }
+
             float move = Input.GetAxisRaw("Horizontal");
             bool jumpPressed = _jumpPressedPending;
             _jumpPressedPending = false;

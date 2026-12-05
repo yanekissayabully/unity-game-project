@@ -37,6 +37,7 @@ namespace RewindHeist
             }
 
             SetCollected(true);
+            GameEvents.RaiseGemCollected();
         }
 
         private void ResetGem()

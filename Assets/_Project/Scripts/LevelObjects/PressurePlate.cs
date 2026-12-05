@@ -27,7 +27,13 @@ namespace RewindHeist
         private void FixedUpdate()
         {
             Vector2 center = (Vector2)transform.position + _detectOffset;
-            IsActive = Physics2D.OverlapBox(center, _detectSize, 0f, _characterLayers) != null;
+            bool active = Physics2D.OverlapBox(center, _detectSize, 0f, _characterLayers) != null;
+            if (active != IsActive)
+            {
+                IsActive = active;
+                GameEvents.RaisePlateChanged(active);
+            }
+
             _renderer.sprite = IsActive ? _downSprite : _upSprite;
         }
 

@@ -13,18 +13,6 @@ namespace RewindHeist
 
         [SerializeField] private Gem[] _requiredGems;
 
-        private bool _completed;
-
-        private void OnEnable()
-        {
-            TimeLoopManager.LoopReset += HideMessage;
-        }
-
-        private void OnDisable()
-        {
-            TimeLoopManager.LoopReset -= HideMessage;
-        }
-
         private void OnTriggerEnter2D(Collider2D other)
         {
             if (other.GetComponent<LivePlayer>() == null)
@@ -40,31 +28,7 @@ namespace RewindHeist
                 }
             }
 
-            _completed = true;
-            Debug.Log("LEVEL CLEAR");
             LevelCompleted?.Invoke();
-        }
-
-        private void HideMessage()
-        {
-            _completed = false;
-        }
-
-        // Temporary on-screen message until the real UI is made.
-        private void OnGUI()
-        {
-            if (!_completed)
-            {
-                return;
-            }
-
-            GUIStyle style = new GUIStyle(GUI.skin.label)
-            {
-                fontSize = 48,
-                alignment = TextAnchor.MiddleCenter
-            };
-            style.normal.textColor = Color.green;
-            GUI.Label(new Rect(0f, 0f, Screen.width, Screen.height), "LEVEL CLEAR", style);
         }
     }
 }
