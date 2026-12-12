@@ -119,7 +119,7 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
---- !u!1 &376385690
+--- !u!1 &227638631
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -127,56 +127,9 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 376385692}
-  - component: {fileID: 376385691}
-  m_Layer: 0
-  m_Name: MainMenu
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &376385691
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 376385690}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5b1eb444040c14b4c9c76ae81b90f27f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::RewindHeist.MainMenu
-  _playerSprite: {fileID: -5115618752126089108, guid: 954f4426a7d04044d8e99e6952ee98df, type: 3}
-  _cloneSprite: {fileID: -6060670197784815478, guid: 6de509f1c30720f40992d535d29e18cf, type: 3}
-  _gemSprite: {fileID: -1242025390047082955, guid: 3d3b25abca114cb49bd42a358bab51d8, type: 3}
---- !u!4 &376385692
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 376385690}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &403773558
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 403773561}
-  - component: {fileID: 403773560}
-  - component: {fileID: 403773559}
+  - component: {fileID: 227638634}
+  - component: {fileID: 227638633}
+  - component: {fileID: 227638632}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -184,21 +137,21 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!81 &403773559
+--- !u!81 &227638632
 AudioListener:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 403773558}
+  m_GameObject: {fileID: 227638631}
   m_Enabled: 1
---- !u!20 &403773560
+--- !u!20 &227638633
 Camera:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 403773558}
+  m_GameObject: {fileID: 227638631}
   m_Enabled: 1
   serializedVersion: 2
   m_ClearFlags: 2
@@ -243,16 +196,69 @@ Camera:
   m_OcclusionCulling: 1
   m_StereoConvergence: 10
   m_StereoSeparation: 0.022
---- !u!4 &403773561
+--- !u!4 &227638634
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 403773558}
+  m_GameObject: {fileID: 227638631}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: -10}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1960557896
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1960557898}
+  - component: {fileID: 1960557897}
+  m_Layer: 0
+  m_Name: MainMenu
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1960557897
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1960557896}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b1eb444040c14b4c9c76ae81b90f27f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RewindHeist.MainMenu
+  _playerIdle: {fileID: -5115618752126089108, guid: 954f4426a7d04044d8e99e6952ee98df, type: 3}
+  _playerWalk1: {fileID: 2565330977505109439, guid: bcd7695c5b1a60242aad19f91f3b6bd8, type: 3}
+  _playerWalk2: {fileID: -6119263236114623818, guid: 0a4b6d6268a476d418cfba92c89ec122, type: 3}
+  _cloneIdle: {fileID: -6060670197784815478, guid: 6de509f1c30720f40992d535d29e18cf, type: 3}
+  _cloneWalk1: {fileID: -1771009127626804431, guid: 669f76e2930a1284eab8045b0edc4be0, type: 3}
+  _cloneWalk2: {fileID: 3410137853650551406, guid: d1c4532d00a056f41b533a2f1c709d59, type: 3}
+  _gem: {fileID: -1242025390047082955, guid: 3d3b25abca114cb49bd42a358bab51d8, type: 3}
+  _exit: {fileID: -4781373940957465942, guid: 140b7cbbb453c974baf634d5d075670b, type: 3}
+  _tile: {fileID: 4451703156918569301, guid: 1bf4483f12473c74b8c363d0009f947c, type: 3}
+--- !u!4 &1960557898
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1960557896}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -262,5 +268,5 @@ Transform:
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
-  - {fileID: 403773561}
-  - {fileID: 376385692}
+  - {fileID: 227638634}
+  - {fileID: 1960557898}

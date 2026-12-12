@@ -13,7 +13,8 @@ namespace RewindHeist.EditorTools
     /// <summary>
     /// Builds all levels and the main menu from the ASCII maps below, fills the build settings
     /// and can make the Windows build. Menu: Rewind Heist / ...
-    /// Legend: # wall, = platform, S start, a-c plates, A-C doors, 1-3 lasers, G gem, g guard, E exit.
+    /// Legend: # wall, = platform, S start, a-c plates, A-C doors, 1-3 plate lasers, ~ ^ blinking lasers,
+    /// P jump pad, G gem, g guard, E exit.
     /// </summary>
     public static class RewindHeistBuilder
     {
@@ -31,6 +32,7 @@ namespace RewindHeist.EditorTools
             public float LoopDuration;
             public float ParTime;
             public int ParClones;
+            public int MaxClones = 2;
             public float GuardRange;
             public string Hint;
             public string DoorLinks;
@@ -201,7 +203,126 @@ namespace RewindHeist.EditorTools
                 "########################",
                 "########################"
                 }
+            },
+            new LevelDef
+            {
+                Name = "BLINK",
+                LoopDuration = 30f,
+                ParTime = 40f,
+                ParClones = 1,
+                MaxClones = 2,
+                GuardRange = 0f,
+                Hint = "Blinking lasers: wait for the gap and run. Clones ignore lasers, so a clone can hold the far plate.",
+                DoorLinks = "A:a",
+                LaserLinks = "",
+                Rows = new[]
+                {
+                "########################",
+                "#.......#....#.....#...#",
+                "#.......#....#.....#...#",
+                "#.......#....#.....#...#",
+                "#.......#....#.....#...#",
+                "#.......#....#.....#...#",
+                "#.......#....#.....#...#",
+                "#.......#....#.....#...#",
+                "#.......#....#.....#...#",
+                "#......................#",
+                "#.S.....~....^..a..A.GE#",
+                "########################",
+                "########################"
+                }
+            },
+            new LevelDef
+            {
+                Name = "BOUNCE",
+                LoopDuration = 40f,
+                ParTime = 55f,
+                ParClones = 2,
+                MaxClones = 2,
+                GuardRange = 0f,
+                Hint = "Orange pads launch you high. Stand still on a pad, then steer onto the ledge.",
+                DoorLinks = "A:a,B:b",
+                LaserLinks = "",
+                Rows = new[]
+                {
+                "########################",
+                "#............#.......#.#",
+                "#............#.......#.#",
+                "#............#.......#.#",
+                "#............#.......#.#",
+                "#.......a....#...G.b.#.#",
+                "#.....=====..#...===.#.#",
+                "#............#.......#.#",
+                "#............#.......#.#",
+                "#......................#",
+                "#.S.P........A.P.....BE#",
+                "########################",
+                "########################"
+                }
+            },
+            new LevelDef
+            {
+                Name = "THREE'S A CROWD",
+                LoopDuration = 40f,
+                ParTime = 70f,
+                ParClones = 3,
+                MaxClones = 3,
+                GuardRange = 1.5f,
+                Hint = "Three plates, three clones. Use all of them, then jump over the guard.",
+                DoorLinks = "A:abc",
+                LaserLinks = "",
+                Rows = new[]
+                {
+                "########################",
+                "#............#.........#",
+                "#............#.........#",
+                "#............#.........#",
+                "#............#.........#",
+                "#............#.........#",
+                "#.........c..#.........#",
+                "#........===.#.........#",
+                "#......b.....#.........#",
+                "#.....===..............#",
+                "#.S.a........A..G..g..E#",
+                "########################",
+                "########################"
+                }
+            },
+            new LevelDef
+            {
+                Name = "GRAND HEIST",
+                LoopDuration = 45f,
+                ParTime = 90f,
+                ParClones = 3,
+                MaxClones = 3,
+                GuardRange = 0f,
+                Hint = "Pads, blinking lasers and three plates. Plan your runs.",
+                DoorLinks = "A:abc",
+                LaserLinks = "",
+                Rows = new[]
+                {
+                "########################",
+                "#............#..#...#..#",
+                "#............#..#...#..#",
+                "#............#..#...#..#",
+                "#............#..#...#..#",
+                "#.........b..#..#...#..#",
+                "#.......====.#..#...#..#",
+                "#............#..#...#..#",
+                "#............#..#...#..#",
+                "#......................#",
+                "#.Sa..P......~..~.c.AGE#",
+                "########################",
+                "########################"
+                }
             }
+        };
+
+        private static readonly Color[] Themes =
+        {
+            new Color(1f, 1f, 1f), new Color(0.9f, 1f, 1f), new Color(1f, 0.95f, 0.85f), new Color(1f, 0.8f, 0.8f),
+            new Color(0.8f, 0.85f, 1f), new Color(1f, 0.9f, 0.7f), new Color(1f, 0.75f, 0.85f), new Color(0.75f, 0.9f, 1f),
+            new Color(0.8f, 1f, 0.8f), new Color(0.9f, 0.8f, 1f)
         };
 
         [MenuItem("Rewind Heist/Build Levels And Menu")]
@@ -371,6 +492,13 @@ namespace RewindHeist.EditorTools
                         door.transform.position = new Vector3(x + 0.5f, y + 1f, 0f);
                         doors.Add(door);
                     }
+                    else if (c == 'P')
+                    {
+                        GameObject pad = new GameObject("JumpPad");
+                        pad.transform.position = new Vector3(x + 0.5f, y + 0.25f, 0f);
+                        pad.AddComponent<BoxCollider2D>();
+                        pad.AddComponent<JumpPad>();
+                    }
                     else if (c == 'E')
                     {
                         exit.transform.position = new Vector3(x + 0.5f, y + 1f, 0f);
@@ -386,7 +514,7 @@ namespace RewindHeist.EditorTools
                 for (int x = 0; x < line.Length; x++)
                 {
                     char c = line[x];
-                    if (c == '1' || c == '2' || c == '3')
+                    if (c == '1' || c == '2' || c == '3' || c == '~' || c == '^')
                     {
                         lasers.Add(MakeLaser(x, y, c, def, plates));
                     }
@@ -422,7 +550,7 @@ namespace RewindHeist.EditorTools
             // time loop
             SerializedObject loopSo = new SerializedObject(timeLoop.GetComponent<TimeLoopManager>());
             loopSo.FindProperty("_loopDuration").floatValue = def.LoopDuration;
-            loopSo.FindProperty("_maxClones").intValue = 2;
+            loopSo.FindProperty("_maxClones").intValue = def.MaxClones;
             loopSo.ApplyModifiedPropertiesWithoutUndo();
 
             // level flow
@@ -443,6 +571,19 @@ namespace RewindHeist.EditorTools
             {
                 cameraObject.AddComponent<CameraShake>();
             }
+
+            // colour theme of the level
+            Color theme = Themes[index % Themes.Length];
+            foreach (UnityEngine.Rendering.Universal.Light2D light in UnityEngine.Object.FindObjectsByType<UnityEngine.Rendering.Universal.Light2D>())
+            {
+                if (light.lightType == UnityEngine.Rendering.Universal.Light2D.LightType.Global)
+                {
+                    light.color = theme;
+                }
+            }
+
+            camera.clearFlags = CameraClearFlags.SolidColor;
+            camera.backgroundColor = new Color(0.08f * theme.r, 0.08f * theme.g, 0.14f * theme.b, 1f);
 
             // pause menu
             GameObject pause = new GameObject("PauseMenu");
@@ -517,6 +658,13 @@ namespace RewindHeist.EditorTools
             for (int i = 0; i < linked.Count; i++)
             {
                 list.GetArrayElementAtIndex(i).objectReferenceValue = linked[i];
+            }
+
+            if (id == '~' || id == '^')
+            {
+                so.FindProperty("_blink").boolValue = true;
+                so.FindProperty("_phase").floatValue = id == '~' ? 0f : 1.2f;
+                so.FindProperty("_color").colorValue = new Color(1f, 0.25f, 0.9f, 1f);
             }
 
             so.ApplyModifiedPropertiesWithoutUndo();
@@ -611,9 +759,15 @@ namespace RewindHeist.EditorTools
             GameObject menuObject = new GameObject("MainMenu");
             MainMenu menu = menuObject.AddComponent<MainMenu>();
             SerializedObject so = new SerializedObject(menu);
-            so.FindProperty("_playerSprite").objectReferenceValue = LoadSprite("player_idle");
-            so.FindProperty("_cloneSprite").objectReferenceValue = LoadSprite("clone_idle");
-            so.FindProperty("_gemSprite").objectReferenceValue = LoadSprite("loot_gem");
+            so.FindProperty("_playerIdle").objectReferenceValue = LoadSprite("player_idle");
+            so.FindProperty("_playerWalk1").objectReferenceValue = LoadSprite("player_walk1");
+            so.FindProperty("_playerWalk2").objectReferenceValue = LoadSprite("player_walk2");
+            so.FindProperty("_cloneIdle").objectReferenceValue = LoadSprite("clone_idle");
+            so.FindProperty("_cloneWalk1").objectReferenceValue = LoadSprite("clone_walk1");
+            so.FindProperty("_cloneWalk2").objectReferenceValue = LoadSprite("clone_walk2");
+            so.FindProperty("_gem").objectReferenceValue = LoadSprite("loot_gem");
+            so.FindProperty("_exit").objectReferenceValue = LoadSprite("exit");
+            so.FindProperty("_tile").objectReferenceValue = LoadSprite("tile_floor");
             so.ApplyModifiedPropertiesWithoutUndo();
 
             EditorSceneManager.SaveScene(scene, ScenesDir + "/" + LevelCatalog.MenuScene + ".unity");

@@ -10,7 +10,7 @@ A solo 2D pixel-art puzzle-platformer for PC, made in Unity for the **Unity Game
 | **Platform** | PC (Windows build) |
 | **Engine** | Unity 6000.6.1f1, Universal 2D |
 | **Team** | Solo project |
-| **Content** | 6 levels, 2 hazards, 1 unlockable gadget, 3-star ranking |
+| **Content** | 10 levels, 4 hazards and mechanics (lasers, blinking lasers, guards, jump pads), 1 unlockable gadget, 3-star ranking |
 
 ---
 
@@ -97,7 +97,7 @@ Play your run: move, jump, stand on plates, grab the gem
 
 ## 5. UI, menus and settings
 
-- **Main menu:** Start / Continue, Level select (with stars and locked levels), Settings, Quit.
+- **Main menu:** animated title screen (the hero runs, his ghost clone follows), Play / Continue, Level select (10 cards with stars, best time and locked levels), Settings, Quit.
 - **HUD:** clones used / available, loop timer, level name, controls hint.
 - **Pause menu (`Esc`):** Resume, Restart level, Settings, Main menu.
 - **Result screen:** stars, time, best time, clones used, next level / restart / menu.
@@ -134,7 +134,7 @@ The canvas uses `Canvas Scaler → Scale With Screen Size` and centered anchors,
 | `SaveSystem`, `GameSettings`, `LevelCatalog`, `GameEvents` | Saved data, settings, level names, small event hub |
 | `AudioManager`, `CameraShake` | Generated sound and music, screen shake |
 | `DevAutoplay` (editor only) | Test bot that plays the intended solution of every level |
-| `RewindHeistBuilder` (Editor) | Builds the 6 levels and the menu from ASCII maps, sets the build settings, makes the Windows build |
+| `RewindHeistBuilder` (Editor) | Builds the 10 levels and the menu from ASCII maps, sets the build settings, makes the Windows build |
 
 ### Folder structure
 ```
@@ -150,7 +150,7 @@ Assets/_Project/
 C# with `RewindHeist` namespace, one class per file, `_camelCase` private fields, `[SerializeField]` instead of public fields, small single-purpose scripts.
 
 ### Building the levels
-`Rewind Heist → Build Levels And Menu` in the Unity menu regenerates all scenes from the ASCII maps in `RewindHeistBuilder.cs` (legend: `#` wall, `=` platform, `S` start, `a-c` plates, `A-C` doors, `1-3` lasers, `G` gem, `g` guard, `E` exit). `Rewind Heist → Build Windows Player` makes the `.exe` in `Builds/RewindHeist/`.
+`Rewind Heist → Build Levels And Menu` in the Unity menu regenerates all scenes from the ASCII maps in `RewindHeistBuilder.cs` (legend: `#` wall, `=` platform, `S` start, `a-c` plates, `A-C` doors, `1-3` plate lasers, `~` `^` blinking lasers, `P` jump pad, `G` gem, `g` guard, `E` exit). `Rewind Heist → Build Windows Player` makes the `.exe` in `Builds/RewindHeist/`.
 
 ---
 
@@ -166,7 +166,7 @@ C# with `RewindHeist` namespace, one class per file, `_camelCase` private fields
 | Visuals | Pixel art, tilemap levels, animated characters, laser pulse, screen shake |
 | UI | Main menu, level select, HUD, pause menu, result screen, scaling canvas |
 | Settings | Volumes, fullscreen, window size, screen shake, saved between sessions |
-| Content | 6 levels, 2 hazard types, plates and multi-plate doors, 1 unlockable gadget |
+| Content | 10 levels, 4 mechanics (lasers, blinking lasers, guards, jump pads), multi-plate doors, up to 3 clones, 1 unlockable gadget |
 | Build | Windows (PC) build |
 | Project structure | `Assets/_Project/...` folders above |
 | Code style | Conventions above |
@@ -191,10 +191,21 @@ C# with `RewindHeist` namespace, one class per file, `_camelCase` private fields
 - In the main menu press **F9** to unlock all levels and the double jump gadget.
 - Close and start the game again to check that progress, stars and settings are saved.
 - Resize the window or change its size in Settings to check that the UI adapts.
-- `Rewind Heist → Run Autoplay Test` in the Unity menu starts a bot that plays the intended solution of all 6 levels and writes `PASSED` / `FAILED` lines to `build_log.txt` (editor-only, it is not part of the build).
+- `Rewind Heist → Run Autoplay Test` in the Unity menu starts a bot that plays the intended solution of all 10 levels and writes `PASSED` / `FAILED` lines to `build_log.txt` (editor-only, it is not part of the build).
 
 ---
 
 ## 10. Credits
 
 Solo project. Art, code and audio were made for this course project. Sprites were generated procedurally, all sounds are generated at runtime.
+
+## 10. Levels added in the second pass
+
+| # | Name | New idea |
+|---|---|---|
+| 7 | BLINK | Lasers that switch on and off by themselves. Wait in the gap, run, let a clone hold the far plate. |
+| 8 | BOUNCE | Orange jump pads throw you high. Two doors, two plates on high ledges. |
+| 9 | THREE'S A CROWD | Three plates, three clones, then jump over the guard. |
+| 10 | GRAND HEIST | Everything together: pad, blinking lasers, three plates, three clones. |
+
+Each level also has its own colour tint. Walkthrough hints are shown in the level (bottom of the screen). The autoplay bot passes all 10 levels.

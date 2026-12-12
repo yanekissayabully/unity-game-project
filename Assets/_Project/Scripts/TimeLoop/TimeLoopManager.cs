@@ -26,6 +26,7 @@ namespace RewindHeist
 
         public int CloneCount => _clones.Count;
         public int MaxClones => _maxClones;
+        public float LoopElapsed => _loopTimer;
         public float LoopTimeLeft => Mathf.Max(0f, _loopDuration - _loopTimer);
 
         private void Start()

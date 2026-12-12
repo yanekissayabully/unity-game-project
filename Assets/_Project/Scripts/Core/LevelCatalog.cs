@@ -5,7 +5,7 @@ namespace RewindHeist
     /// </summary>
     public static class LevelCatalog
     {
-        public const int Count = 6;
+        public const int Count = 10;
 
         /// <summary>Beating this level unlocks the double jump gadget.</summary>
         public const int GadgetLevel = 3;
@@ -19,7 +19,11 @@ namespace RewindHeist
             "HIGH LEDGE",
             "LASER HALL",
             "GUARD DUTY",
-            "THE VAULT"
+            "THE VAULT",
+            "BLINK",
+            "BOUNCE",
+            "THREE'S A CROWD",
+            "GRAND HEIST"
         };
 
         public static string SceneName(int index)

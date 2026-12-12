@@ -24,6 +24,9 @@ namespace RewindHeist
         private float _animTimer;
         private int _step;
 
+        /// <summary>Left end of the patrol. Used by the autoplay test.</summary>
+        public float MinX => _origin.x - _range;
+
         private void Awake()
         {
             _renderer = GetComponent<SpriteRenderer>();

@@ -27,6 +27,7 @@ namespace RewindHeist
         private float _coyoteTimer;
         private float _jumpBufferTimer;
         private int _airJumpsLeft;
+        private bool _launched;
 
         public bool IsGrounded { get; private set; }
         public Vector2 Velocity => _rb.linearVelocity;
@@ -40,6 +41,11 @@ namespace RewindHeist
         public void Simulate(InputFrame input)
         {
             float dt = Time.fixedDeltaTime;
+
+            if (_launched && _rb.linearVelocity.y <= 0f)
+            {
+                _launched = false;
+            }
 
             IsGrounded = Physics2D.OverlapBox(_groundCheck.position, _groundCheckSize, 0f, _groundLayer) != null;
             _coyoteTimer = IsGrounded ? _coyoteTime : _coyoteTimer - dt;
@@ -68,12 +74,21 @@ namespace RewindHeist
                 _jumpBufferTimer = 0f;
                 GameEvents.RaiseJumped();
             }
-            else if (!input.JumpHeld && velocity.y > 0f)
+            else if (!input.JumpHeld && velocity.y > 0f && !_launched)
             {
                 velocity.y *= _jumpCutMultiplier;
             }
 
             _rb.linearVelocity = velocity;
+        }
+
+        /// <summary>Throws the character upwards (used by jump pads). The jump cut does not apply to it.</summary>
+        public void Launch(float speed)
+        {
+            _rb.linearVelocity = new Vector2(_rb.linearVelocity.x, speed);
+            _launched = true;
+            _airJumpsLeft = SaveSystem.DoubleJumpUnlocked ? 1 : 0;
+            GameEvents.RaiseJumped();
         }
 
         public void ResetTo(Vector2 position)
@@ -84,6 +99,7 @@ namespace RewindHeist
             _coyoteTimer = 0f;
             _jumpBufferTimer = 0f;
             _airJumpsLeft = 0;
+            _launched = false;
         }
 
         private void OnDrawGizmosSelected()

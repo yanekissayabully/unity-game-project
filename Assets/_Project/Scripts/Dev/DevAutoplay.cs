@@ -17,7 +17,7 @@ namespace RewindHeist
     {
         public const string PrefKey = "rh_autoplay";
 
-        private const float LevelTimeout = 60f;
+        private const float LevelTimeout = 120f;
 
         private enum Kind
         {
@@ -48,6 +48,7 @@ namespace RewindHeist
         private LivePlayer _player;
         private TimeLoopManager _loop;
         private Guard _guard;
+        private Laser[] _blinkLasers;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Boot()
@@ -101,6 +102,16 @@ namespace RewindHeist
             _player = FindAnyObjectByType<LivePlayer>();
             _loop = FindAnyObjectByType<TimeLoopManager>();
             _guard = FindAnyObjectByType<Guard>();
+            List<Laser> blinking = new List<Laser>();
+            foreach (Laser laser in FindObjectsByType<Laser>())
+            {
+                if (laser.IsBlinking)
+                {
+                    blinking.Add(laser);
+                }
+            }
+
+            _blinkLasers = blinking.ToArray();
             Time.timeScale = 1f;
         }
 
@@ -185,6 +196,16 @@ namespace RewindHeist
                         move = Mathf.Sign(delta);
                     }
 
+                    // stop in front of a blinking laser until it stays off long enough to cross
+                    foreach (Laser laser in _blinkLasers)
+                    {
+                        float ahead = (laser.transform.position.x - position.x) * Mathf.Sign(delta);
+                        if (ahead > 0.95f && ahead < 1.7f && !laser.SafeFor(0.8f))
+                        {
+                            move = 0f;
+                        }
+                    }
+
                     if (step.JumpXs != null && _jumpsDone < step.JumpXs.Length && position.x >= step.JumpXs[_jumpsDone])
                     {
                         press = true;
@@ -213,7 +234,7 @@ namespace RewindHeist
                         float guardX = _guard.transform.position.x;
                         bool movingLeft = guardX < _lastGuardX;
                         _lastGuardX = guardX;
-                        if (movingLeft && guardX > 18.1f && guardX < 18.7f)
+                        if (movingLeft && guardX > _guard.MinX + 0.1f && guardX < _guard.MinX + 0.7f)
                         {
                             press = true;
                             move = 1f;
@@ -290,6 +311,35 @@ namespace RewindHeist
                         MoveTo(3.5f), Wait(10), Rewind(), Wait(3),
                         MoveTo(12.5f), Wait(20), Rewind(), Wait(3),
                         MoveTo(21.5f, 4.0f, 6.9f)
+                    };
+                case 6:
+                    return new List<Step>
+                    {
+                        MoveTo(16.5f), Wait(10), Rewind(), Wait(3),
+                        MoveTo(22.5f)
+                    };
+                case 7:
+                    return new List<Step>
+                    {
+                        MoveTo(3.9f), WaitY(8.5f), MoveTo(8.5f), Wait(10), Rewind(), Wait(3),
+                        MoveTo(15.4f), WaitY(8.5f), MoveTo(19.5f), Wait(10), Rewind(), Wait(3),
+                        MoveTo(15.4f), WaitY(8.5f), MoveTo(17.5f), MoveTo(22.5f)
+                    };
+                case 8:
+                    return new List<Step>
+                    {
+                        MoveTo(10.5f, 3.6f, 7.0f), Wait(10), Rewind(), Wait(3),
+                        MoveTo(7.5f, 3.6f), Wait(10), Rewind(), Wait(3),
+                        MoveTo(4.5f), Wait(10), Rewind(), Wait(3),
+                        MoveTo(16.5f), GuardJump(), MoveTo(22.5f)
+                    };
+                case 9:
+                    return new List<Step>
+                    {
+                        MoveTo(18.5f), Wait(10), Rewind(), Wait(3),
+                        MoveTo(6.4f), WaitY(8.5f), MoveTo(10.5f), Wait(10), Rewind(), Wait(3),
+                        MoveTo(3.5f), Wait(10), Rewind(), Wait(3),
+                        MoveTo(22.5f)
                     };
                 default:
                     return new List<Step>
