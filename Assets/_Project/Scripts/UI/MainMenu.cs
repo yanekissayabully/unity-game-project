@@ -62,7 +62,7 @@ namespace RewindHeist
             if (Input.GetKeyDown(KeyCode.F9))
             {
                 SaveSystem.UnlockAll();
-                SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+                ScreenFader.Reload();
                 return;
             }
 
@@ -247,6 +247,8 @@ namespace RewindHeist
 
             UiFactory.Label(root, "STARS  " + stars + " / " + LevelCatalog.Count * 3, 40, new Vector2(-700f, 490f),
                 new Vector2(500f, 60f), TextAnchor.MiddleLeft, UiFactory.AccentColor);
+            UiFactory.Label(root, "SHARDS  " + SaveSystem.ShardCount + " / " + LevelCatalog.ShardLevelCount, 34, new Vector2(-700f, 445f),
+                new Vector2(500f, 50f), TextAnchor.MiddleLeft, new Color(0.4f, 1f, 0.95f));
             UiFactory.Label(root, "A/D move   SPACE jump   R rewind   T restart   ESC pause", 28, new Vector2(0f, 490f),
                 new Vector2(1400f, 50f), TextAnchor.MiddleCenter, new Color(0.6f, 0.65f, 0.78f));
             UiFactory.Label(root, "v1.0  solo project", 26, new Vector2(800f, 490f), new Vector2(300f, 50f),
@@ -258,33 +260,42 @@ namespace RewindHeist
         private GameObject BuildLevelsPanel(Transform parent)
         {
             RectTransform root = UiFactory.Panel(parent, "LevelsPanel", UiFactory.PanelColor);
-            UiFactory.Label(root, "SELECT LEVEL", 80, new Vector2(0f, 440f), new Vector2(1200f, 110f));
+            UiFactory.Label(root, "SELECT LEVEL", 80, new Vector2(0f, 450f), new Vector2(1200f, 110f));
+            UiFactory.Label(root, "SHARDS  " + SaveSystem.ShardCount + " / " + LevelCatalog.ShardLevelCount, 36,
+                new Vector2(700f, 450f), new Vector2(500f, 60f), TextAnchor.MiddleRight, new Color(0.4f, 1f, 0.95f));
 
             for (int i = 0; i < LevelCatalog.Count; i++)
             {
                 int index = i;
                 int column = i % 5;
                 int row = i / 5;
-                Vector2 position = new Vector2((column - 2) * 360f, 130f - row * 340f);
+                Vector2 position = new Vector2((column - 2) * 360f, 285f - row * 200f);
                 bool unlocked = SaveSystem.IsUnlocked(i);
 
-                Button button = UiFactory.MakeButton(root, string.Empty, position, new Vector2(330f, 310f), () => LoadLevel(index));
+                Button button = UiFactory.MakeButton(root, string.Empty, position, new Vector2(330f, 185f), () => LoadLevel(index));
                 button.interactable = unlocked;
 
-                Text number = UiFactory.Label(button.transform, (i + 1).ToString(), 100, new Vector2(0f, 80f),
-                    new Vector2(300f, 120f), TextAnchor.MiddleCenter, unlocked ? Color.white : new Color(1f, 1f, 1f, 0.35f));
+                Text number = UiFactory.Label(button.transform, (i + 1).ToString(), 56, new Vector2(0f, 48f),
+                    new Vector2(300f, 70f), TextAnchor.MiddleCenter, unlocked ? Color.white : new Color(1f, 1f, 1f, 0.35f));
                 number.fontStyle = FontStyle.Bold;
 
-                UiFactory.Label(button.transform, unlocked ? LevelCatalog.Names[i] : "LOCKED", 30, new Vector2(0f, -10f),
-                    new Vector2(310f, 50f));
+                UiFactory.Label(button.transform, unlocked ? LevelCatalog.Names[i] : "LOCKED", 24, new Vector2(0f, 4f),
+                    new Vector2(310f, 40f));
 
                 if (unlocked)
                 {
-                    UiFactory.StarRow(button.transform, SaveSystem.GetStars(i), new Vector2(0f, -65f), 36f, 70f);
+                    UiFactory.StarRow(button.transform, SaveSystem.GetStars(i), new Vector2(0f, -32f), 26f, 50f);
                     float best = SaveSystem.GetBestTime(i);
                     string bestText = best > 0f ? "best " + best.ToString("0.0") + "s" : "not played";
-                    UiFactory.Label(button.transform, bestText, 26, new Vector2(0f, -118f), new Vector2(300f, 40f),
+                    UiFactory.Label(button.transform, bestText, 20, new Vector2(0f, -68f), new Vector2(300f, 30f),
                         TextAnchor.MiddleCenter, new Color(0.8f, 0.9f, 1f));
+                }
+
+                if (LevelCatalog.HasShard[i])
+                {
+                    bool found = SaveSystem.HasShard(i);
+                    UiFactory.Label(button.transform, "SHARD", 20, new Vector2(115f, 66f), new Vector2(100f, 28f),
+                        TextAnchor.MiddleCenter, found ? new Color(0.4f, 1f, 0.95f) : new Color(0.5f, 0.55f, 0.62f));
                 }
             }
 
@@ -294,7 +305,7 @@ namespace RewindHeist
 
         private static void LoadLevel(int index)
         {
-            SceneManager.LoadScene(LevelCatalog.SceneName(index));
+            ScreenFader.Load(LevelCatalog.SceneName(index));
         }
 
         private static void Quit()

@@ -37,6 +37,8 @@ namespace RewindHeist
             }
 
             SetCollected(true);
+            Fx.Burst(transform.position, new Color(1f, 0.85f, 0.3f), 18, 5f, 0.6f, 0.16f);
+            Fx.Burst(transform.position, Color.white, 6, 3f, 0.4f, 0.1f);
             GameEvents.RaiseGemCollected();
         }
 

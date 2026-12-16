@@ -10,7 +10,7 @@ A solo 2D pixel-art puzzle-platformer for PC, made in Unity for the **Unity Game
 | **Platform** | PC (Windows build) |
 | **Engine** | Unity 6000.6.1f1, Universal 2D |
 | **Team** | Solo project |
-| **Content** | 10 levels, 4 hazards and mechanics (lasers, blinking lasers, guards, jump pads), 1 unlockable gadget, 3-star ranking |
+| **Content** | 20 levels in 3 worlds, 12 mechanics (plates, levers, pulse buttons, lasers, blinking lasers, guards, jump pads, spikes, portals, phase platforms, crumbling blocks, rising acid), hidden memory shards, 1 unlockable gadget, 3-star ranking |
 
 ---
 
@@ -97,7 +97,7 @@ Play your run: move, jump, stand on plates, grab the gem
 
 ## 5. UI, menus and settings
 
-- **Main menu:** animated title screen (the hero runs, his ghost clone follows), Play / Continue, Level select (10 cards with stars, best time and locked levels), Settings, Quit.
+- **Main menu:** animated title screen (the hero runs, his ghost clone follows), Play / Continue, Level select (20 cards with stars, best time, shard marks and locked levels), Settings, Quit.
 - **HUD:** clones used / available, loop timer, level name, controls hint.
 - **Pause menu (`Esc`):** Resume, Restart level, Settings, Main menu.
 - **Result screen:** stars, time, best time, clones used, next level / restart / menu.
@@ -134,7 +134,7 @@ The canvas uses `Canvas Scaler → Scale With Screen Size` and centered anchors,
 | `SaveSystem`, `GameSettings`, `LevelCatalog`, `GameEvents` | Saved data, settings, level names, small event hub |
 | `AudioManager`, `CameraShake` | Generated sound and music, screen shake |
 | `DevAutoplay` (editor only) | Test bot that plays the intended solution of every level |
-| `RewindHeistBuilder` (Editor) | Builds the 10 levels and the menu from ASCII maps, sets the build settings, makes the Windows build |
+| `RewindHeistBuilder` (Editor) | Builds the 20 levels and the menu from ASCII maps, sets the build settings, makes the Windows build |
 
 ### Folder structure
 ```
@@ -166,7 +166,7 @@ C# with `RewindHeist` namespace, one class per file, `_camelCase` private fields
 | Visuals | Pixel art, tilemap levels, animated characters, laser pulse, screen shake |
 | UI | Main menu, level select, HUD, pause menu, result screen, scaling canvas |
 | Settings | Volumes, fullscreen, window size, screen shake, saved between sessions |
-| Content | 10 levels, 4 mechanics (lasers, blinking lasers, guards, jump pads), multi-plate doors, up to 3 clones, 1 unlockable gadget |
+| Content | 20 levels, 12 mechanics (levers, pulse buttons, crumbling blocks, rising acid, lasers, blinking lasers, guards, jump pads, spikes, portals, phase platforms), memory shards, multi-plate doors, up to 3 clones, 1 unlockable gadget |
 | Build | Windows (PC) build |
 | Project structure | `Assets/_Project/...` folders above |
 | Code style | Conventions above |
@@ -191,7 +191,7 @@ C# with `RewindHeist` namespace, one class per file, `_camelCase` private fields
 - In the main menu press **F9** to unlock all levels and the double jump gadget.
 - Close and start the game again to check that progress, stars and settings are saved.
 - Resize the window or change its size in Settings to check that the UI adapts.
-- `Rewind Heist → Run Autoplay Test` in the Unity menu starts a bot that plays the intended solution of all 10 levels and writes `PASSED` / `FAILED` lines to `build_log.txt` (editor-only, it is not part of the build).
+- `Rewind Heist → Run Autoplay Test` in the Unity menu starts a bot that plays the intended solution of all 20 levels (and checks the hidden shards) and writes `PASSED` / `FAILED` lines to `build_log.txt` (editor-only, it is not part of the build).
 
 ---
 
@@ -199,7 +199,7 @@ C# with `RewindHeist` namespace, one class per file, `_camelCase` private fields
 
 Solo project. Art, code and audio were made for this course project. Sprites were generated procedurally, all sounds are generated at runtime.
 
-## 10. Levels added in the second pass
+## 11. Levels added in the second pass
 
 | # | Name | New idea |
 |---|---|---|
@@ -209,3 +209,41 @@ Solo project. Art, code and audio were made for this course project. Sprites wer
 | 10 | GRAND HEIST | Everything together: pad, blinking lasers, three plates, three clones. |
 
 Each level also has its own colour tint. Walkthrough hints are shown in the level (bottom of the screen). The autoplay bot passes all 10 levels.
+
+## 12. World 2 and a harder, more rewarding game
+
+Loops are now shorter (20-40 s) and the star pars are stricter, so a run has to be planned, not just walked.
+
+| # | Level | New idea |
+|---|-------|----------|
+| 11 | TWO WORLDS | **Portals:** a wall splits the room; step into the blue portal, come out of the orange one. The clone holds the plate. |
+| 12 | SPIKE RUN | **Spikes** reset the loop. Hop over them and grab the optional shard. |
+| 13 | THIN AIR | **Phase platforms** appear and vanish on a rhythm (they flicker before they go). Two clones, a hidden shard over the middle block. |
+| 14 | ECHO CHAMBER | Portals plus two plates plus a shard: the clone must be in the right place at the right moment. |
+
+New scripts: `Spikes.cs`, `Portal.cs` (keeps velocity, 0.4 s cooldown), `PhasePlatform.cs` (driven by `TimeLoopManager.LoopElapsed`, so a clone sees the same rhythm as the player), `Shard.cs`.
+
+**Memory shards:** one optional collectible per world-2 level (levels 12-14). It is saved in `SaveSystem`, shown on the level card and on the result screen, and counted in the menu (SHARDS n / m).
+
+## 13. World 3: time puzzles
+
+World 3 adds mechanics that only make sense with a time loop: what your past self does can help you or ruin your run.
+
+| # | Level | New idea |
+|---|-------|----------|
+| 15 | FLIP SWITCH | **Lever:** flips on/off every time anyone steps on it, clones included. Two passes cancel out, so you have to jump over it. |
+| 16 | BRIDGE OF TIME | **Crumbling blocks:** break shortly after anyone walks on them and stay broken for the rest of the loop. If your clone uses the bridge, it is gone for you: one of you must take the long way. |
+| 17 | ACID LIFT | **Rising acid:** starts rising a few seconds into every loop. It melts the live player but not clones, so a clone can hold a plate inside it. |
+| 18 | PULSE | **Pulse button:** opens its door for 2 seconds only, standing on it does not keep it open. You cannot wait on the vanishing blocks, so the clone has to press it late, at the right moment. |
+| 19 | MELTDOWN | Lever + plate + laser + acid: one clone flips the lever and holds the plate, you must not touch the lever again. |
+| 20 | TIME BREAKER | Finale: two clones, a portal, a laser and a pulse door, with the acid as a time limit. |
+
+New scripts: `CrumbleBlock.cs`, `RisingAcid.cs`. `PressurePlate.cs` got a `PlateMode` (Hold / Lever / Pulse); levers and pulse buttons reset on `TimeLoopManager.LoopReset`, so every loop is the same for the player and the clones. In the level builder a level sets them with `PlateModes = "a:L,b:P2"` and `AcidDelay` / `AcidSpeed`; `k` in a map is a crumbling block.
+
+## 14. Game feel and polish
+
+- **Particles** (`Fx.cs`): bursts when a gem is taken, a plate is pressed, a pad launches, a clone is born, the player is caught or the level is won (confetti).
+- **Clone trail:** clones leave a fading purple afterimage while they move.
+- **Dust:** puffs when running, jumping and landing (`SpriteAnimator`).
+- **Atmosphere** (`LevelAmbience.cs`): two-layer skyline, floating dust and soft 2D lights on gems, plates, lasers, pads and the exit. The glow of a plate turns green while it is pressed.
+- **Transitions** (`ScreenFader.cs`): every scene change fades through black. Each level opens with a big title card, the result screen pops in.

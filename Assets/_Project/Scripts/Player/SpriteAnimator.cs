@@ -18,6 +18,9 @@ namespace RewindHeist
         private SpriteRenderer _renderer;
         private float _timer;
         private int _step;
+        private bool _wasGrounded = true;
+        private float _lastVy;
+        private float _dustTimer;
 
         private void Awake()
         {
@@ -25,8 +28,37 @@ namespace RewindHeist
             _renderer = GetComponent<SpriteRenderer>();
         }
 
+        private void EmitDust()
+        {
+            Vector3 feet = transform.position + new Vector3(0f, -0.4f, 0f);
+            bool grounded = _motor.IsGrounded;
+            if (grounded && !_wasGrounded && _lastVy < -4f)
+            {
+                Fx.Dust(feet, 6, 1.2f);
+            }
+            else if (!grounded && _wasGrounded && _motor.Velocity.y > 2f)
+            {
+                Fx.Dust(feet, 4);
+            }
+
+            if (grounded && Mathf.Abs(_motor.Velocity.x) > 1f)
+            {
+                _dustTimer -= Time.deltaTime;
+                if (_dustTimer <= 0f)
+                {
+                    _dustTimer = 0.16f;
+                    Fx.Dust(feet, 1, 0.6f);
+                }
+            }
+
+            _wasGrounded = grounded;
+            _lastVy = _motor.Velocity.y;
+        }
+
         private void Update()
         {
+            EmitDust();
+
             if (!_motor.IsGrounded)
             {
                 _renderer.sprite = _jump;

@@ -26,7 +26,8 @@ namespace RewindHeist
             Wait,
             WaitY,
             Rewind,
-            GuardJump
+            GuardJump,
+            WaitT
         }
 
         private struct Step
@@ -49,6 +50,7 @@ namespace RewindHeist
         private TimeLoopManager _loop;
         private Guard _guard;
         private Laser[] _blinkLasers;
+        private int _deaths;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Boot()
@@ -67,6 +69,7 @@ namespace RewindHeist
         {
             SceneManager.sceneLoaded += OnSceneLoaded;
             ExitGate.LevelCompleted += OnLevelCompleted;
+            GameEvents.PlayerFailed += OnDeath;
             InitLevel(SceneManager.GetActiveScene());
         }
 
@@ -74,6 +77,7 @@ namespace RewindHeist
         {
             SceneManager.sceneLoaded -= OnSceneLoaded;
             ExitGate.LevelCompleted -= OnLevelCompleted;
+            GameEvents.PlayerFailed -= OnDeath;
             PlayerInputReader.TestOverride = null;
         }
 
@@ -99,6 +103,7 @@ namespace RewindHeist
             _holdFrames = 0;
             _levelTime = 0f;
             _levelDone = false;
+            _deaths = 0;
             _player = FindAnyObjectByType<LivePlayer>();
             _loop = FindAnyObjectByType<TimeLoopManager>();
             _guard = FindAnyObjectByType<Guard>();
@@ -115,6 +120,25 @@ namespace RewindHeist
             Time.timeScale = 1f;
         }
 
+        private void OnDeath()
+        {
+            if (_steps == null || _levelDone || _player == null)
+            {
+                return;
+            }
+
+            _deaths++;
+            Vector2 p = _player.transform.position;
+            Report("  death #" + _deaths + " level " + (_level + 1) + " step=" + _stepIndex + " pos=(" + p.x.ToString("0.00") + "," +
+                   p.y.ToString("0.00") + ") loopT=" + _loop.LoopElapsed.ToString("0.00"));
+            if (_deaths >= 3)
+            {
+                _levelDone = true;
+                Report("Level_" + (_level + 1).ToString("00") + " FAILED (3 deaths)");
+                Next();
+            }
+        }
+
         private void OnLevelCompleted()
         {
             if (_levelDone)
@@ -123,7 +147,9 @@ namespace RewindHeist
             }
 
             _levelDone = true;
-            Report("Level_" + (_level + 1).ToString("00") + " PASSED in " + _levelTime.ToString("0.0") + "s");
+            Shard shard = FindAnyObjectByType<Shard>();
+            string shardText = shard == null ? string.Empty : (shard.IsCollected ? "  shard=OK" : "  shard=MISSED");
+            Report("Level_" + (_level + 1).ToString("00") + " PASSED in " + _levelTime.ToString("0.0") + "s" + shardText);
             Next();
         }
 
@@ -224,6 +250,9 @@ namespace RewindHeist
                 case Kind.WaitY:
                     done = position.y >= step.Value;
                     break;
+                case Kind.WaitT:
+                    done = _loop.LoopElapsed >= step.Value;
+                    break;
                 case Kind.Rewind:
                     _loop.RewindToNextLoop();
                     done = true;
@@ -277,6 +306,7 @@ namespace RewindHeist
         private static Step Wait(int frames) { return new Step { Kind = Kind.Wait, Value = frames }; }
         private static Step WaitY(float y) { return new Step { Kind = Kind.WaitY, Value = y }; }
         private static Step Rewind() { return new Step { Kind = Kind.Rewind }; }
+        private static Step WaitT(float seconds) { return new Step { Kind = Kind.WaitT, Value = seconds }; }
         private static Step GuardJump() { return new Step { Kind = Kind.GuardJump }; }
 
         private static List<Step> Solution(int level)
@@ -340,6 +370,68 @@ namespace RewindHeist
                         MoveTo(6.4f), WaitY(8.5f), MoveTo(10.5f), Wait(10), Rewind(), Wait(3),
                         MoveTo(3.5f), Wait(10), Rewind(), Wait(3),
                         MoveTo(22.5f)
+                    };
+                case 10:
+                    return new List<Step>
+                    {
+                        MoveTo(4.5f), Wait(10), Rewind(), Wait(3),
+                        MoveTo(22.5f)
+                    };
+                case 11:
+                    return new List<Step>
+                    {
+                        MoveTo(15.5f, 5.4f, 10.0f), Wait(10), Rewind(), Wait(3),
+                        MoveTo(9.5f, 5.4f), Wait(50), Jump(), Wait(50), MoveTo(22.5f, 10.0f)
+                    };
+                case 12:
+                    return new List<Step>
+                    {
+                        MoveTo(3.5f), Wait(10), Rewind(), Wait(3),
+                        MoveTo(8.5f, 4.4f), WaitT(1.55f), MoveTo(10.5f), Jump(), Wait(50), WaitT(3.05f), MoveTo(12.5f), WaitT(4.55f), MoveTo(22.5f)
+                    };
+                case 13:
+                    return new List<Step>
+                    {
+                        MoveTo(4.5f), Wait(10), Rewind(), Wait(3),
+                        MoveTo(14.5f), Wait(10), Rewind(), Wait(3),
+                        MoveTo(16.5f, 12.8f), Wait(20), Jump(), Wait(50), MoveTo(22.5f)
+                    };
+                case 14:
+                    return new List<Step>
+                    {
+                        MoveTo(11.5f), Wait(10), Rewind(), Wait(3),
+                        MoveTo(21.5f, 4.9f)
+                    };
+                case 15:
+                    return new List<Step>
+                    {
+                        MoveTo(7.9f), WaitY(9.5f), MoveTo(20.5f), Wait(10), Rewind(), Wait(3),
+                        MoveTo(2.5f), MoveTo(22.5f, 7.0f)
+                    };
+                case 16:
+                    return new List<Step>
+                    {
+                        MoveTo(4.5f), Wait(10), Rewind(), Wait(3),
+                        MoveTo(11.9f, 6.0f), WaitY(8.3f), MoveTo(21.5f)
+                    };
+                case 17:
+                    return new List<Step>
+                    {
+                        WaitT(4.2f), MoveTo(3.5f), Wait(10), Rewind(), Wait(3),
+                        MoveTo(8.5f, 4.4f), WaitT(1.55f), MoveTo(10.5f), Jump(), Wait(50), WaitT(3.05f), MoveTo(12.5f), WaitT(4.55f), MoveTo(22.5f)
+                    };
+                case 18:
+                    return new List<Step>
+                    {
+                        MoveTo(8.5f), Wait(10), Rewind(), Wait(3),
+                        MoveTo(10.9f, 3.6f), WaitY(8.3f), MoveTo(21.5f)
+                    };
+                case 19:
+                    return new List<Step>
+                    {
+                        MoveTo(6.5f), Wait(10), Rewind(), Wait(3),
+                        WaitT(4.0f), MoveTo(21.5f, 10.4f), Wait(10), Rewind(), Wait(3),
+                        MoveTo(5.5f), Jump(), Wait(45), MoveTo(2.5f), MoveTo(21.5f)
                     };
                 default:
                     return new List<Step>

@@ -10,6 +10,7 @@ namespace RewindHeist
         public int highestUnlocked = 1;
         public int[] stars = new int[LevelCatalog.Count];
         public float[] bestTimes = new float[LevelCatalog.Count];
+        public bool[] shards = new bool[LevelCatalog.Count];
     }
 
     /// <summary>
@@ -79,6 +80,35 @@ namespace RewindHeist
             return Data.bestTimes[level];
         }
 
+        public static bool HasShard(int level)
+        {
+            return Data.shards[level];
+        }
+
+        /// <summary>How many shards the player has found in total.</summary>
+        public static int ShardCount
+        {
+            get
+            {
+                int count = 0;
+                for (int i = 0; i < LevelCatalog.Count; i++)
+                {
+                    if (Data.shards[i])
+                    {
+                        count++;
+                    }
+                }
+
+                return count;
+            }
+        }
+
+        public static void RecordShard(int level)
+        {
+            Data.shards[level] = true;
+            Save();
+        }
+
         public static bool IsUnlocked(int level)
         {
             return level < Data.highestUnlocked;
@@ -127,6 +157,11 @@ namespace RewindHeist
             if (_data.bestTimes == null || _data.bestTimes.Length != LevelCatalog.Count)
             {
                 Array.Resize(ref _data.bestTimes, LevelCatalog.Count);
+            }
+
+            if (_data.shards == null || _data.shards.Length != LevelCatalog.Count)
+            {
+                Array.Resize(ref _data.shards, LevelCatalog.Count);
             }
 
             _data.highestUnlocked = Mathf.Clamp(_data.highestUnlocked, 1, LevelCatalog.Count);

@@ -30,6 +30,9 @@ namespace RewindHeist
         private bool _launched;
 
         public bool IsGrounded { get; private set; }
+
+        /// <summary>Portals use this so a character does not bounce back and forth. Time.fixedTime based.</summary>
+        public float PortalReadyTime { get; set; }
         public Vector2 Velocity => _rb.linearVelocity;
 
         private void Awake()
@@ -91,6 +94,13 @@ namespace RewindHeist
             GameEvents.RaiseJumped();
         }
 
+        /// <summary>Moves the character to another place and keeps its speed (used by portals).</summary>
+        public void Teleport(Vector2 position)
+        {
+            transform.position = position;
+            _rb.position = position;
+        }
+
         public void ResetTo(Vector2 position)
         {
             transform.position = position;
@@ -100,6 +110,7 @@ namespace RewindHeist
             _jumpBufferTimer = 0f;
             _airJumpsLeft = 0;
             _launched = false;
+            PortalReadyTime = 0f;
         }
 
         private void OnDrawGizmosSelected()

@@ -14,7 +14,7 @@ namespace RewindHeist.EditorTools
     /// Builds all levels and the main menu from the ASCII maps below, fills the build settings
     /// and can make the Windows build. Menu: Rewind Heist / ...
     /// Legend: # wall, = platform, S start, a-c plates, A-C doors, 1-3 plate lasers, ~ ^ blinking lasers,
-    /// P jump pad, G gem, g guard, E exit.
+    /// P jump pad, x spikes, o O portal pair, f F phase platforms, * shard, G gem, g guard, E exit.
     /// </summary>
     public static class RewindHeistBuilder
     {
@@ -37,6 +37,9 @@ namespace RewindHeist.EditorTools
             public string Hint;
             public string DoorLinks;
             public string LaserLinks;
+            public string PlateModes = "";
+            public float AcidDelay;
+            public float AcidSpeed;
             public string[] Rows;
         }
 
@@ -45,8 +48,8 @@ namespace RewindHeist.EditorTools
             new LevelDef
             {
                 Name = "FIRST LOOP",
-                LoopDuration = 30f,
-                ParTime = 25f,
+                LoopDuration = 20f,
+                ParTime = 12f,
                 ParClones = 1,
                 GuardRange = 0f,
                 Hint = "Stand on the plate and press R. Your clone repeats the run and holds the plate while you walk through the door.",
@@ -72,8 +75,8 @@ namespace RewindHeist.EditorTools
             new LevelDef
             {
                 Name = "TWO KEYS",
-                LoopDuration = 30f,
-                ParTime = 45f,
+                LoopDuration = 25f,
+                ParTime = 20f,
                 ParClones = 2,
                 GuardRange = 0f,
                 Hint = "This door needs BOTH plates. Record two runs and let two clones hold them.",
@@ -99,8 +102,8 @@ namespace RewindHeist.EditorTools
             new LevelDef
             {
                 Name = "HIGH LEDGE",
-                LoopDuration = 30f,
-                ParTime = 35f,
+                LoopDuration = 25f,
+                ParTime = 16f,
                 ParClones = 1,
                 GuardRange = 0f,
                 Hint = "Clones can climb too. Send one up to the plate, then take the gem.",
@@ -126,8 +129,8 @@ namespace RewindHeist.EditorTools
             new LevelDef
             {
                 Name = "LASER HALL",
-                LoopDuration = 30f,
-                ParTime = 50f,
+                LoopDuration = 25f,
+                ParTime = 22f,
                 ParClones = 2,
                 GuardRange = 0f,
                 Hint = "Lasers hurt only you. Clones walk through them. A pressed plate switches its laser off.",
@@ -153,8 +156,8 @@ namespace RewindHeist.EditorTools
             new LevelDef
             {
                 Name = "GUARD DUTY",
-                LoopDuration = 30f,
-                ParTime = 55f,
+                LoopDuration = 25f,
+                ParTime = 24f,
                 ParClones = 2,
                 GuardRange = 2.5f,
                 Hint = "Guards catch only you. Let a clone fetch the gem and take the bridge over the guard.",
@@ -180,8 +183,8 @@ namespace RewindHeist.EditorTools
             new LevelDef
             {
                 Name = "THE VAULT",
-                LoopDuration = 45f,
-                ParTime = 80f,
+                LoopDuration = 40f,
+                ParTime = 34f,
                 ParClones = 2,
                 GuardRange = 1.5f,
                 Hint = "Press SPACE twice for a double jump. The door needs both plates, the laser follows the low plate.",
@@ -207,8 +210,8 @@ namespace RewindHeist.EditorTools
             new LevelDef
             {
                 Name = "BLINK",
-                LoopDuration = 30f,
-                ParTime = 40f,
+                LoopDuration = 25f,
+                ParTime = 20f,
                 ParClones = 1,
                 MaxClones = 2,
                 GuardRange = 0f,
@@ -235,8 +238,8 @@ namespace RewindHeist.EditorTools
             new LevelDef
             {
                 Name = "BOUNCE",
-                LoopDuration = 40f,
-                ParTime = 55f,
+                LoopDuration = 30f,
+                ParTime = 28f,
                 ParClones = 2,
                 MaxClones = 2,
                 GuardRange = 0f,
@@ -263,8 +266,8 @@ namespace RewindHeist.EditorTools
             new LevelDef
             {
                 Name = "THREE'S A CROWD",
-                LoopDuration = 40f,
-                ParTime = 70f,
+                LoopDuration = 35f,
+                ParTime = 32f,
                 ParClones = 3,
                 MaxClones = 3,
                 GuardRange = 1.5f,
@@ -291,8 +294,8 @@ namespace RewindHeist.EditorTools
             new LevelDef
             {
                 Name = "GRAND HEIST",
-                LoopDuration = 45f,
-                ParTime = 90f,
+                LoopDuration = 40f,
+                ParTime = 40f,
                 ParClones = 3,
                 MaxClones = 3,
                 GuardRange = 0f,
@@ -316,13 +319,315 @@ namespace RewindHeist.EditorTools
                 "########################"
                 }
             }
+            ,
+            new LevelDef
+            {
+                Name = "TWO WORLDS",
+                LoopDuration = 25f,
+                ParTime = 22f,
+                ParClones = 1,
+                MaxClones = 2,
+                GuardRange = 0f,
+                Hint = "Blue and orange portals link the two rooms. Walk in on one side, come out on the other. Clones use portals too.",
+                DoorLinks = "A:a",
+                LaserLinks = "",
+                Rows = new[]
+                {
+                "########################",
+                "#.........#........#...#",
+                "#.........#........#...#",
+                "#.........#........#...#",
+                "#.........#........#...#",
+                "#.........#........#...#",
+                "#.........#........#...#",
+                "#.........#........#...#",
+                "#.........#........#...#",
+                "#.........#............#",
+                "#.S.a...o.#.O...G..A..E#",
+                "########################",
+                "########################"
+                }
+            },
+            new LevelDef
+            {
+                Name = "SPIKE RUN",
+                LoopDuration = 25f,
+                ParTime = 28f,
+                ParClones = 1,
+                MaxClones = 2,
+                GuardRange = 0f,
+                Hint = "Spikes only hurt you. Use the platform as a stepping stone. A cyan shard floats above it: optional, but worth it.",
+                DoorLinks = "A:a",
+                LaserLinks = "",
+                Rows = new[]
+                {
+                "########################",
+                "#.................#....#",
+                "#.................#....#",
+                "#.................#....#",
+                "#.................#....#",
+                "#.................#....#",
+                "#........*........#....#",
+                "#.................#....#",
+                "#.................#....#",
+                "#.......===............#",
+                "#.S...xxxxxxx..a..A.G.E#",
+                "########################",
+                "########################"
+                }
+            },
+            new LevelDef
+            {
+                Name = "THIN AIR",
+                LoopDuration = 25f,
+                ParTime = 30f,
+                ParClones = 1,
+                MaxClones = 2,
+                GuardRange = 0f,
+                Hint = "Cyan blocks appear and vanish on a rhythm, and they flicker just before they go. Wait, hop, wait. A hidden shard floats over the middle block.",
+                DoorLinks = "A:a",
+                LaserLinks = "",
+                Rows = new[]
+                {
+                "########################",
+                "#.................#....#",
+                "#.................#....#",
+                "#.................#....#",
+                "#.................#....#",
+                "#.................#....#",
+                "#.........*.......#....#",
+                "#.................#....#",
+                "#.................#....#",
+                "#......ffFFffFF........#",
+                "#.Sa..xxxxxxxxxx..A.G.E#",
+                "########################",
+                "########################"
+                }
+            },
+            new LevelDef
+            {
+                Name = "ECHO CHAMBER",
+                LoopDuration = 30f,
+                ParTime = 50f,
+                ParClones = 2,
+                MaxClones = 2,
+                GuardRange = 0f,
+                Hint = "Two plates in two rooms and one door. Send one clone through the portal. Climb the ledge for the shard.",
+                DoorLinks = "A:ab",
+                LaserLinks = "",
+                Rows = new[]
+                {
+                "########################",
+                "#.........#........#...#",
+                "#.........#........#...#",
+                "#.........#........#...#",
+                "#.........#........#...#",
+                "#.........#........#...#",
+                "#.........#.....*..#...#",
+                "#.........#........#...#",
+                "#.........#........#...#",
+                "#.........#....===.....#",
+                "#.S.a...o.#.O.b....A.GE#",
+                "########################",
+                "########################"
+                }
+            },
+            new LevelDef
+            {
+                Name = "FLIP SWITCH",
+                LoopDuration = 20f,
+                ParTime = 15f,
+                ParClones = 1,
+                MaxClones = 2,
+                GuardRange = 0f,
+                Hint = "The orange lever flips every time someone steps on it, clones too. Two passes cancel out. Jump over it! A shard floats above the lever.",
+                DoorLinks = "A:ab",
+                LaserLinks = "",
+                PlateModes = "a:L",
+                AcidDelay = 0f,
+                AcidSpeed = 0f,
+                Rows = new[]
+                {
+                "########################",
+                "#..............#.......#",
+                "#..............#.......#",
+                "#..............#.......#",
+                "#..............#.......#",
+                "#..............#.......#",
+                "#..............#.......#",
+                "#......*.......#.......#",
+                "#..............#.......#",
+                "#......................#",
+                "#.S....a...b...A..G..E.#",
+                "########################",
+                "########################"
+                }
+            },
+            new LevelDef
+            {
+                Name = "BRIDGE OF TIME",
+                LoopDuration = 25f,
+                ParTime = 25f,
+                ParClones = 1,
+                MaxClones = 2,
+                GuardRange = 0f,
+                Hint = "Cracked blocks crumble after anyone walks on them and stay broken this loop. If your clone takes the bridge, it is gone for you. Find another way for one of you.",
+                DoorLinks = "A:b",
+                LaserLinks = "",
+                PlateModes = "",
+                AcidDelay = 0f,
+                AcidSpeed = 0f,
+                Rows = new[]
+                {
+                "########################",
+                "#...#..................#",
+                "#...#..................#",
+                "#...#..................#",
+                "#...#....##########....#",
+                "#...#..................#",
+                "#...#....*.............#",
+                "#...#..................#",
+                "#......................#",
+                "#.G.A.S.P...........b.E#",
+                "#########kkkkkkkk#######",
+                "#########xxxxxxxx#######",
+                "########################"
+                }
+            },
+            new LevelDef
+            {
+                Name = "ACID LIFT",
+                LoopDuration = 25f,
+                ParTime = 20f,
+                ParClones = 1,
+                MaxClones = 2,
+                GuardRange = 0f,
+                Hint = "Acid rises a few seconds into every loop and melts you, but not your clones. Leave a clone on the plate and get up high fast!",
+                DoorLinks = "A:a",
+                LaserLinks = "",
+                PlateModes = "",
+                AcidDelay = 2.0f,
+                AcidSpeed = 0.6f,
+                Rows = new[]
+                {
+                "########################",
+                "#................#.....#",
+                "#................#.....#",
+                "#................#.....#",
+                "#......................#",
+                "#................A.G.E.#",
+                "#.............##########",
+                "#......................#",
+                "#.......*..............#",
+                "#......................#",
+                "#.S.a.......P..........#",
+                "########################",
+                "########################"
+                }
+            },
+            new LevelDef
+            {
+                Name = "PULSE",
+                LoopDuration = 25f,
+                ParTime = 25f,
+                ParClones = 1,
+                MaxClones = 2,
+                GuardRange = 0f,
+                Hint = "The cyan button opens the door for only 2 seconds, standing on it does not help. You cannot wait on the vanishing blocks: your clone has to press it LATE.",
+                DoorLinks = "A:a",
+                LaserLinks = "",
+                PlateModes = "a:P2",
+                AcidDelay = 0f,
+                AcidSpeed = 0f,
+                Rows = new[]
+                {
+                "########################",
+                "#.................#....#",
+                "#.................#....#",
+                "#.................#....#",
+                "#.................#....#",
+                "#.................#....#",
+                "#.........*.......#....#",
+                "#.................#....#",
+                "#.................#....#",
+                "#......ffFFffFF........#",
+                "#.Sa..xxxxxxxxxx..A.G.E#",
+                "########################",
+                "########################"
+                }
+            },
+            new LevelDef
+            {
+                Name = "MELTDOWN",
+                LoopDuration = 25f,
+                ParTime = 20f,
+                ParClones = 1,
+                MaxClones = 2,
+                GuardRange = 0f,
+                Hint = "One clone can flip the lever AND hold the plate. You must not touch the lever again. And the acid is coming.",
+                DoorLinks = "A:a",
+                LaserLinks = "1:b",
+                PlateModes = "a:L",
+                AcidDelay = 3.0f,
+                AcidSpeed = 0.6f,
+                Rows = new[]
+                {
+                "########################",
+                "#..............#...#...#",
+                "#..............#...#...#",
+                "#..............#...#...#",
+                "#......................#",
+                "#..............1.G.A.E.#",
+                "#............###########",
+                "#....*.................#",
+                "#......................#",
+                "#......................#",
+                "#.S..a..b..P...........#",
+                "########################",
+                "########################"
+                }
+            },
+            new LevelDef
+            {
+                Name = "TIME BREAKER",
+                LoopDuration = 30f,
+                ParTime = 30f,
+                ParClones = 2,
+                MaxClones = 2,
+                GuardRange = 0f,
+                Hint = "Final heist. One clone holds the laser plate. The other must hit the pulse button just as you reach the door. Do not fall into the portal by accident!",
+                DoorLinks = "A:b",
+                LaserLinks = "1:a",
+                PlateModes = "b:P1.6",
+                AcidDelay = 7.0f,
+                AcidSpeed = 0.7f,
+                Rows = new[]
+                {
+                "########################",
+                "#................#.#...#",
+                "#................#.#...#",
+                "#................#.#...#",
+                "#......................#",
+                "#..............O.1.A.E.#",
+                "#.............##########",
+                "#......................#",
+                "#....*.................#",
+                "#......................#",
+                "#.G...a.S...o........b.#",
+                "########################",
+                "########################"
+                }
+            }
         };
 
         private static readonly Color[] Themes =
         {
             new Color(1f, 1f, 1f), new Color(0.9f, 1f, 1f), new Color(1f, 0.95f, 0.85f), new Color(1f, 0.8f, 0.8f),
             new Color(0.8f, 0.85f, 1f), new Color(1f, 0.9f, 0.7f), new Color(1f, 0.75f, 0.85f), new Color(0.75f, 0.9f, 1f),
-            new Color(0.8f, 1f, 0.8f), new Color(0.9f, 0.8f, 1f)
+            new Color(0.8f, 1f, 0.8f), new Color(0.9f, 0.8f, 1f),
+            new Color(0.7f, 1f, 1f), new Color(1f, 0.8f, 0.8f), new Color(0.8f, 0.9f, 1f), new Color(0.85f, 1f, 0.9f),
+            new Color(1f, 0.85f, 0.6f), new Color(1f, 0.8f, 0.65f), new Color(0.75f, 1f, 0.7f), new Color(0.7f, 0.95f, 1f),
+            new Color(0.85f, 1f, 0.65f), new Color(1f, 0.7f, 0.9f)
         };
 
         [MenuItem("Rewind Heist/Build Levels And Menu")]
@@ -506,7 +811,22 @@ namespace RewindHeist.EditorTools
                 }
             }
 
-            // pass 2: lasers and guards (they need the plates from pass 1)
+            ApplyPlateModes(def, plates);
+            if (def.AcidSpeed > 0f)
+            {
+                GameObject acid = new GameObject("Acid");
+                RisingAcid acidScript = acid.AddComponent<RisingAcid>();
+                SerializedObject acidSo = new SerializedObject(acidScript);
+                acidSo.FindProperty("_delay").floatValue = def.AcidDelay;
+                acidSo.FindProperty("_speed").floatValue = def.AcidSpeed;
+                acidSo.FindProperty("_width").floatValue = MapWidth;
+                acidSo.FindProperty("_baseLevel").floatValue = 0.8f;
+                acidSo.ApplyModifiedPropertiesWithoutUndo();
+            }
+
+            Dictionary<char, Portal> portals = new Dictionary<char, Portal>();
+
+            // pass 2: lasers, guards and the new objects (they need the plates from pass 1)
             for (int row = 0; row < def.Rows.Length; row++)
             {
                 int y = MapHeight - 1 - row;
@@ -522,7 +842,59 @@ namespace RewindHeist.EditorTools
                     {
                         MakeGuard(x, y, def.GuardRange, guardIdle, guardWalk1, guardWalk2);
                     }
+                    else if (c == 'x')
+                    {
+                        GameObject spikes = new GameObject("Spikes");
+                        spikes.transform.position = new Vector3(x + 0.5f, y + 0.5f, 0f);
+                        spikes.AddComponent<BoxCollider2D>();
+                        spikes.AddComponent<Spikes>();
+                    }
+                    else if (c == 'o' || c == 'O')
+                    {
+                        GameObject portalObject = new GameObject("Portal_" + c);
+                        portalObject.transform.position = new Vector3(x + 0.5f, y + 0.5f, 0f);
+                        portalObject.AddComponent<BoxCollider2D>();
+                        Portal portal = portalObject.AddComponent<Portal>();
+                        SerializedObject portalSo = new SerializedObject(portal);
+                        portalSo.FindProperty("_color").colorValue = c == 'o' ? new Color(0.3f, 0.9f, 1f) : new Color(1f, 0.6f, 0.2f);
+                        portalSo.ApplyModifiedPropertiesWithoutUndo();
+                        portals[c] = portal;
+                    }
+                    else if (c == 'f' || c == 'F')
+                    {
+                        GameObject phase = new GameObject("Phase_" + c);
+                        phase.layer = Mathf.Max(0, LayerMask.NameToLayer("Ground"));
+                        phase.transform.position = new Vector3(x + 0.5f, y + 0.5f, 0f);
+                        phase.AddComponent<BoxCollider2D>();
+                        phase.AddComponent<SpriteRenderer>();
+                        PhasePlatform platformScript = phase.AddComponent<PhasePlatform>();
+                        SerializedObject phaseSo = new SerializedObject(platformScript);
+                        phaseSo.FindProperty("_start").floatValue = c == 'f' ? 0f : 1.5f;
+                        phaseSo.ApplyModifiedPropertiesWithoutUndo();
+                    }
+                    else if (c == 'k')
+                    {
+                        GameObject crumble = new GameObject("Crumble");
+                        crumble.layer = Mathf.Max(0, LayerMask.NameToLayer("Ground"));
+                        crumble.transform.position = new Vector3(x + 0.5f, y + 0.5f, 0f);
+                        crumble.AddComponent<BoxCollider2D>().sharedMaterial = NoFriction;
+                        crumble.AddComponent<CrumbleBlock>();
+                    }
+                    else if (c == '*')
+                    {
+                        GameObject shardObject = new GameObject("Shard");
+                        shardObject.transform.position = new Vector3(x + 0.5f, y + 0.5f, 0f);
+                        CircleCollider2D circle = shardObject.AddComponent<CircleCollider2D>();
+                        circle.radius = 1.5f;
+                        shardObject.AddComponent<Shard>();
+                    }
                 }
+            }
+
+            if (portals.TryGetValue('o', out Portal blue) && portals.TryGetValue('O', out Portal orange))
+            {
+                LinkPortals(blue, orange);
+                LinkPortals(orange, blue);
             }
 
             // doors are wired last, when all plates exist
@@ -602,6 +974,42 @@ namespace RewindHeist.EditorTools
             string path = ScenesDir + "/" + LevelCatalog.SceneName(index) + ".unity";
             EditorSceneManager.SaveScene(scene, path);
             Log("Saved " + path);
+        }
+
+        /// <summary>PlateModes looks like "a:L,b:P2.5": L = lever, P = pulse button with its time in seconds.</summary>
+        private static void ApplyPlateModes(LevelDef def, Dictionary<char, PressurePlate> plates)
+        {
+            if (string.IsNullOrEmpty(def.PlateModes))
+            {
+                return;
+            }
+
+            foreach (string entry in def.PlateModes.Split(','))
+            {
+                string[] parts = entry.Split(':');
+                if (parts.Length != 2 || parts[1].Length == 0 || !plates.TryGetValue(parts[0][0], out PressurePlate plate))
+                {
+                    continue;
+                }
+
+                SerializedObject so = new SerializedObject(plate);
+                bool lever = parts[1][0] == 'L';
+                so.FindProperty("_mode").enumValueIndex = lever ? (int)PlateMode.Lever : (int)PlateMode.Pulse;
+                if (!lever && parts[1].Length > 1)
+                {
+                    so.FindProperty("_pulseTime").floatValue = float.Parse(parts[1].Substring(1), System.Globalization.CultureInfo.InvariantCulture);
+                }
+
+                so.ApplyModifiedPropertiesWithoutUndo();
+                plate.name = (lever ? "Lever_" : "Pulse_") + parts[0][0];
+            }
+        }
+
+        private static void LinkPortals(Portal from, Portal to)
+        {
+            SerializedObject so = new SerializedObject(from);
+            so.FindProperty("_partner").objectReferenceValue = to;
+            so.ApplyModifiedPropertiesWithoutUndo();
         }
 
         private static void WireDoorPlates(GameObject door, char letter, LevelDef def, Dictionary<char, PressurePlate> plates)

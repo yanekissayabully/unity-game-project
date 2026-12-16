@@ -5,7 +5,7 @@ namespace RewindHeist
     /// </summary>
     public static class LevelCatalog
     {
-        public const int Count = 10;
+        public const int Count = 20;
 
         /// <summary>Beating this level unlocks the double jump gadget.</summary>
         public const int GadgetLevel = 3;
@@ -23,8 +23,43 @@ namespace RewindHeist
             "BLINK",
             "BOUNCE",
             "THREE'S A CROWD",
-            "GRAND HEIST"
+            "GRAND HEIST",
+            "TWO WORLDS",
+            "SPIKE RUN",
+            "THIN AIR",
+            "ECHO CHAMBER",
+            "FLIP SWITCH",
+            "BRIDGE OF TIME",
+            "ACID LIFT",
+            "PULSE",
+            "MELTDOWN",
+            "TIME BREAKER"
         };
+
+        /// <summary>Levels that hide an optional memory shard.</summary>
+        public static readonly bool[] HasShard =
+        {
+            false, false, false, false, false, false, false, false, false, false,
+            false, true, true, true,
+            true, true, true, true, true, true
+        };
+
+        public static int ShardLevelCount
+        {
+            get
+            {
+                int count = 0;
+                foreach (bool has in HasShard)
+                {
+                    if (has)
+                    {
+                        count++;
+                    }
+                }
+
+                return count;
+            }
+        }
 
         public static string SceneName(int index)
         {

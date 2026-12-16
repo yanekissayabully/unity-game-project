@@ -34,6 +34,7 @@ namespace RewindHeist
             if (motor != null && motor.Velocity.y <= 1f)
             {
                 motor.Launch(_launchSpeed);
+                Fx.Burst(transform.position, _color, 14, 5f, 0.45f, 0.14f);
             }
         }
     }

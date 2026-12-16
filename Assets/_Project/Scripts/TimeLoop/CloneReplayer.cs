@@ -14,10 +14,29 @@ namespace RewindHeist
         private IReadOnlyList<InputFrame> _frames;
         private int _index;
         private bool _running;
+        private SpriteRenderer _renderer;
+        private float _trailTimer;
 
         private void Awake()
         {
             _motor = GetComponent<PlayerMotor>();
+            _renderer = GetComponent<SpriteRenderer>();
+        }
+
+        private void Update()
+        {
+            if (!_running || _renderer == null || _renderer.sprite == null)
+            {
+                return;
+            }
+
+            _trailTimer -= Time.deltaTime;
+            if (_trailTimer <= 0f && _motor.Velocity.sqrMagnitude > 4f)
+            {
+                _trailTimer = 0.05f;
+                Fx.Ghost(_renderer.sprite, transform.position, transform.lossyScale, _renderer.flipX,
+                    new Color(0.7f, 0.5f, 1f, 0.35f), 0.3f, _renderer.sortingOrder - 1);
+            }
         }
 
         public void Init(IReadOnlyList<InputFrame> frames)

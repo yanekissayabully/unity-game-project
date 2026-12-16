@@ -90,13 +90,13 @@ namespace RewindHeist
         private void RestartLevel()
         {
             Time.timeScale = 1f;
-            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+            ScreenFader.Reload();
         }
 
         private void ToMenu()
         {
             Time.timeScale = 1f;
-            SceneManager.LoadScene(LevelCatalog.MenuScene);
+            ScreenFader.Load(LevelCatalog.MenuScene);
         }
     }
 }

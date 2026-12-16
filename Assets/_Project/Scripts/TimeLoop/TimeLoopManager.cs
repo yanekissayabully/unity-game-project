@@ -68,8 +68,10 @@ namespace RewindHeist
                 CloneReplayer clone = Instantiate(_clonePrefab, _spawnPoint.position, Quaternion.identity);
                 clone.Init(new List<InputFrame>(_player.Recording));
                 _clones.Add(clone);
+                Fx.Burst(_spawnPoint.position, new Color(0.75f, 0.6f, 1f), 24, 6f, 0.7f, 0.16f);
             }
 
+            Fx.Burst(_player.transform.position, new Color(0.5f, 0.9f, 1f), 26, 7f, 0.6f, 0.14f);
             GameEvents.RaiseRewound();
             StartLoop();
         }
@@ -77,6 +79,7 @@ namespace RewindHeist
         /// <summary>The live player was caught (laser or guard): the run starts over, no clone is made.</summary>
         public void FailLoop()
         {
+            Fx.Burst(_player.transform.position, new Color(1f, 0.3f, 0.3f), 30, 8f, 0.7f, 0.18f, -6f);
             GameEvents.RaisePlayerFailed();
             StartLoop();
         }
