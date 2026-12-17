@@ -9,12 +9,18 @@ namespace RewindHeist
     public class PlayerInputReader : MonoBehaviour
     {
         private bool _jumpPressedPending;
+        private bool _dashPending;
 
         private void Update()
         {
             if (Input.GetButtonDown("Jump"))
             {
                 _jumpPressedPending = true;
+            }
+
+            if (Input.GetKeyDown(KeyCode.LeftShift) || Input.GetKeyDown(KeyCode.RightShift))
+            {
+                _dashPending = true;
             }
         }
 
@@ -32,7 +38,9 @@ namespace RewindHeist
             bool jumpPressed = _jumpPressedPending;
             _jumpPressedPending = false;
             bool jumpHeld = Input.GetButton("Jump");
-            return new InputFrame(move, jumpPressed, jumpHeld);
+            bool dash = _dashPending;
+            _dashPending = false;
+            return new InputFrame(move, jumpPressed, jumpHeld, dash);
         }
     }
 }

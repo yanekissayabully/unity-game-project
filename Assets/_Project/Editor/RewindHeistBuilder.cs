@@ -40,6 +40,11 @@ namespace RewindHeist.EditorTools
             public string PlateModes = "";
             public float AcidDelay;
             public float AcidSpeed;
+            public float GuardChase = 3.6f;
+            public float GuardSight = 5f;
+            public float GuardLeash = 2f;
+            public float CamSweep = 55f;
+            public float CamPeriod = 5f;
             public string[] Rows;
         }
 
@@ -617,6 +622,99 @@ namespace RewindHeist.EditorTools
                 "########################",
                 "########################"
                 }
+            },
+            new LevelDef
+            {
+                Name = "EYES UP",
+                LoopDuration = 25f,
+                ParTime = 25f,
+                ParClones = 1,
+                MaxClones = 2,
+                GuardRange = 0f,
+                Hint = "Cameras sweep the hall. If the beam stays on you, the alarm resets the run. Walls and even your clones block the view. Wait in the shadows!",
+                DoorLinks = "A:a",
+                LaserLinks = "",
+                CamSweep = 55f,
+                CamPeriod = 5f,
+                Rows = new[]
+                {
+                "########################",
+                "#.....#.....Y......#...#",
+                "#.....#............#...#",
+                "#.....#............#...#",
+                "#.....#............#...#",
+                "#.....#............#...#",
+                "#.....#.....#......#...#",
+                "#.....#.....#......#...#",
+                "#...............*..#...#",
+                "#......................#",
+                "#.a.S..............A.GE#",
+                "########################",
+                "########################"
+                }
+            },
+            new LevelDef
+            {
+                Name = "DECOY",
+                LoopDuration = 25f,
+                ParTime = 25f,
+                ParClones = 1,
+                MaxClones = 2,
+                Hint = "This guard is fast and you cannot jump over him in the tunnel. Let him chase you into the pit, then let your CLONE be the bait while you hide on the ledge.",
+                DoorLinks = "",
+                LaserLinks = "",
+                GuardRange = 2f,
+                GuardChase = 7f,
+                GuardSight = 6f,
+                GuardLeash = 8f,
+                Rows = new[]
+                {
+                "########################",
+                "#.........#########....#",
+                "#.........#########....#",
+                "#.........#########....#",
+                "#.........#########....#",
+                "#.........#########....#",
+                "#.........#########....#",
+                "#.........#########....#",
+                "#......##*.............#",
+                "#.....S.......g.....G.E#",
+                "#....###################",
+                "########################",
+                "########################"
+                }
+            },
+            new LevelDef
+            {
+                Name = "NIGHT SHIFT",
+                LoopDuration = 30f,
+                ParTime = 30f,
+                ParClones = 1,
+                MaxClones = 2,
+                Hint = "Camera first, guard second. Hide under the cover in the middle, then jump over the guard when he comes for you.",
+                DoorLinks = "A:a",
+                LaserLinks = "",
+                GuardRange = 1.5f,
+                GuardChase = 4f,
+                GuardLeash = 1f,
+                CamSweep = 55f,
+                CamPeriod = 4f,
+                Rows = new[]
+                {
+                "########################",
+                "#..#....Y.....#........#",
+                "#..#..........#........#",
+                "#..#..........#........#",
+                "#..#..........#........#",
+                "#..#..........#........#",
+                "#..#....#.....#........#",
+                "#..#....#.....#........#",
+                "#...........*.#........#",
+                "#......................#",
+                "#Sa...........A....g.GE#",
+                "########################",
+                "########################"
+                }
             }
         };
 
@@ -627,7 +725,8 @@ namespace RewindHeist.EditorTools
             new Color(0.8f, 1f, 0.8f), new Color(0.9f, 0.8f, 1f),
             new Color(0.7f, 1f, 1f), new Color(1f, 0.8f, 0.8f), new Color(0.8f, 0.9f, 1f), new Color(0.85f, 1f, 0.9f),
             new Color(1f, 0.85f, 0.6f), new Color(1f, 0.8f, 0.65f), new Color(0.75f, 1f, 0.7f), new Color(0.7f, 0.95f, 1f),
-            new Color(0.85f, 1f, 0.65f), new Color(1f, 0.7f, 0.9f)
+            new Color(0.85f, 1f, 0.65f), new Color(1f, 0.7f, 0.9f),
+            new Color(0.75f, 0.8f, 1f), new Color(0.9f, 0.75f, 1f), new Color(0.7f, 0.75f, 0.95f)
         };
 
         [MenuItem("Rewind Heist/Build Levels And Menu")]
@@ -840,7 +939,7 @@ namespace RewindHeist.EditorTools
                     }
                     else if (c == 'g')
                     {
-                        MakeGuard(x, y, def.GuardRange, guardIdle, guardWalk1, guardWalk2);
+                        MakeGuard(x, y, def, guardIdle, guardWalk1, guardWalk2);
                     }
                     else if (c == 'x')
                     {
@@ -871,6 +970,17 @@ namespace RewindHeist.EditorTools
                         SerializedObject phaseSo = new SerializedObject(platformScript);
                         phaseSo.FindProperty("_start").floatValue = c == 'f' ? 0f : 1.5f;
                         phaseSo.ApplyModifiedPropertiesWithoutUndo();
+                    }
+                    else if (c == 'Y')
+                    {
+                        GameObject cam = new GameObject("SecurityCamera");
+                        cam.transform.position = new Vector3(x + 0.5f, y + 0.5f, 0f);
+                        cam.transform.localScale = new Vector3(0.8f, 0.6f, 1f);
+                        SecurityCamera camScript = cam.AddComponent<SecurityCamera>();
+                        SerializedObject camSo = new SerializedObject(camScript);
+                        camSo.FindProperty("_sweep").floatValue = def.CamSweep;
+                        camSo.FindProperty("_period").floatValue = def.CamPeriod;
+                        camSo.ApplyModifiedPropertiesWithoutUndo();
                     }
                     else if (c == 'k')
                     {
@@ -1079,7 +1189,7 @@ namespace RewindHeist.EditorTools
             return go;
         }
 
-        private static void MakeGuard(int x, int y, float range, Sprite idle, Sprite walk1, Sprite walk2)
+        private static void MakeGuard(int x, int y, LevelDef def, Sprite idle, Sprite walk1, Sprite walk2)
         {
             GameObject go = new GameObject("Guard");
             go.transform.position = new Vector3(x + 0.5f, y + 0.5f, 0f);
@@ -1098,7 +1208,10 @@ namespace RewindHeist.EditorTools
 
             Guard guard = go.AddComponent<Guard>();
             SerializedObject so = new SerializedObject(guard);
-            so.FindProperty("_range").floatValue = range;
+            so.FindProperty("_range").floatValue = def.GuardRange;
+            so.FindProperty("_chaseSpeed").floatValue = def.GuardChase;
+            so.FindProperty("_sight").floatValue = def.GuardSight;
+            so.FindProperty("_leash").floatValue = def.GuardLeash;
             so.FindProperty("_idle").objectReferenceValue = idle;
             so.FindProperty("_walk1").objectReferenceValue = walk1;
             so.FindProperty("_walk2").objectReferenceValue = walk2;

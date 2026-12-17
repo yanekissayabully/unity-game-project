@@ -34,8 +34,10 @@ namespace RewindHeist
             if (_trailTimer <= 0f && _motor.Velocity.sqrMagnitude > 4f)
             {
                 _trailTimer = 0.05f;
+                Color trail = SaveSystem.TrailColor;
+                trail.a = 0.35f;
                 Fx.Ghost(_renderer.sprite, transform.position, transform.lossyScale, _renderer.flipX,
-                    new Color(0.7f, 0.5f, 1f, 0.35f), 0.3f, _renderer.sortingOrder - 1);
+                    trail, 0.3f, _renderer.sortingOrder - 1);
             }
         }
 

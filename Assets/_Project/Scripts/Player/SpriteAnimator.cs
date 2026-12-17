@@ -26,6 +26,16 @@ namespace RewindHeist
         {
             _motor = GetComponent<PlayerMotor>();
             _renderer = GetComponent<SpriteRenderer>();
+
+            // the live player wears the skin bought in the shop
+            if (GetComponent<LivePlayer>() != null)
+            {
+                Color skin = SaveSystem.SkinColor;
+                _idle = SkinRecolor.Apply(_idle, skin);
+                _walk1 = SkinRecolor.Apply(_walk1, skin);
+                _walk2 = SkinRecolor.Apply(_walk2, skin);
+                _jump = SkinRecolor.Apply(_jump, skin);
+            }
         }
 
         private void EmitDust()

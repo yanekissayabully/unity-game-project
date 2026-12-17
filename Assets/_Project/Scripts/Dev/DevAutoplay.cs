@@ -189,6 +189,23 @@ namespace RewindHeist
             }
 
             _levelTime += Time.fixedDeltaTime;
+            if (File.Exists("autoplay_trace.txt") && Mathf.RoundToInt(_levelTime / Time.fixedDeltaTime) % 10 == 0)
+            {
+                string line = "  trace t=" + _loop.LoopElapsed.ToString("0.00") + " step=" + _stepIndex + " p=" +
+                              _player.transform.position.x.ToString("0.0") + "," + _player.transform.position.y.ToString("0.0");
+                foreach (Guard g in FindObjectsByType<Guard>())
+                {
+                    line += " g=" + g.transform.position.x.ToString("0.0") + "/" + g.Facing + "/" + g.StateName;
+                }
+
+                foreach (CloneReplayer c in FindObjectsByType<CloneReplayer>())
+                {
+                    line += " c=" + c.transform.position.x.ToString("0.0") + "," + c.transform.position.y.ToString("0.0");
+                }
+
+                Report(line);
+            }
+
             if (_levelTime > LevelTimeout)
             {
                 _levelDone = true;
@@ -258,18 +275,31 @@ namespace RewindHeist
                     done = true;
                     break;
                 case Kind.GuardJump:
-                    if (_guard != null)
+                {
+                    // jump over the closest guard in front of us as soon as it comes for us
+                    Guard ahead = null;
+                    float best = float.MaxValue;
+                    foreach (Guard g in FindObjectsByType<Guard>())
                     {
-                        float guardX = _guard.transform.position.x;
-                        bool movingLeft = guardX < _lastGuardX;
-                        _lastGuardX = guardX;
-                        if (movingLeft && guardX > _guard.MinX + 0.1f && guardX < _guard.MinX + 0.7f)
+                        float gx = g.transform.position.x - position.x;
+                        if (gx > 0f && gx < best)
                         {
-                            press = true;
-                            move = 1f;
-                            done = true;
+                            best = gx;
+                            ahead = g;
                         }
                     }
+
+                    if (ahead == null)
+                    {
+                        done = true;
+                    }
+                    else if (best < 2.2f && ahead.Facing < 0)
+                    {
+                        press = true;
+                        move = 1f;
+                        done = true;
+                    }
+                }
 
                     break;
             }
@@ -432,6 +462,24 @@ namespace RewindHeist
                         MoveTo(6.5f), Wait(10), Rewind(), Wait(3),
                         WaitT(4.0f), MoveTo(21.5f, 10.4f), Wait(10), Rewind(), Wait(3),
                         MoveTo(5.5f), Jump(), Wait(45), MoveTo(2.5f), MoveTo(21.5f)
+                    };
+                case 20:
+                    return new List<Step>
+                    {
+                        MoveTo(2.5f), Wait(10), Rewind(), Wait(3),
+                        WaitT(0.2f), MoveTo(12.5f), WaitT(2.7f), MoveTo(22.5f, 14.0f)
+                    };
+                case 21:
+                    return new List<Step>
+                    {
+                        MoveTo(9.5f), WaitT(1.7f), MoveTo(2.5f), Wait(10), Rewind(), Wait(3),
+                        Jump(), Wait(8), MoveTo(7.8f), WaitT(4.8f), MoveTo(22.5f)
+                    };
+                case 22:
+                    return new List<Step>
+                    {
+                        MoveTo(2.5f), Wait(10), Rewind(), Wait(3),
+                        WaitT(0.1f), MoveTo(8.5f), WaitT(2.2f), MoveTo(15.5f, 10.4f), GuardJump(), MoveTo(22.5f)
                     };
                 default:
                     return new List<Step>

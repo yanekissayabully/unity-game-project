@@ -5,7 +5,7 @@ namespace RewindHeist
     /// </summary>
     public static class LevelCatalog
     {
-        public const int Count = 20;
+        public const int Count = 23;
 
         /// <summary>Beating this level unlocks the double jump gadget.</summary>
         public const int GadgetLevel = 3;
@@ -33,7 +33,10 @@ namespace RewindHeist
             "ACID LIFT",
             "PULSE",
             "MELTDOWN",
-            "TIME BREAKER"
+            "TIME BREAKER",
+            "EYES UP",
+            "DECOY",
+            "NIGHT SHIFT"
         };
 
         /// <summary>Levels that hide an optional memory shard.</summary>
@@ -41,7 +44,8 @@ namespace RewindHeist
         {
             false, false, false, false, false, false, false, false, false, false,
             false, true, true, true,
-            true, true, true, true, true, true
+            true, true, true, true, true, true,
+            true, true, true
         };
 
         public static int ShardLevelCount

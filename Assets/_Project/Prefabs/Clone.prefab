@@ -219,6 +219,8 @@ MonoBehaviour:
   _jumpCutMultiplier: 0.6
   _coyoteTime: 0.1
   _jumpBufferTime: 0.1
+  _dashSpeed: 19
+  _dashTime: 0.16
   _groundCheck: {fileID: 8073860630163501282}
   _groundCheckSize: {x: 0.6, y: 0.12}
   _groundLayer:

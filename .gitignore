@@ -111,3 +111,8 @@ InitTestScene*.unity*
 # Builder logs
 build_log.txt
 build_request.txt
+
+# local test helpers
+_to_delete/
+autoplay_from.txt
+autoplay_trace.txt

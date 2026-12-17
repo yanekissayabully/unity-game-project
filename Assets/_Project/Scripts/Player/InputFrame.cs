@@ -8,12 +8,18 @@ namespace RewindHeist
         public readonly float Move;
         public readonly bool JumpPressed;
         public readonly bool JumpHeld;
+        public readonly bool Dash;
 
-        public InputFrame(float move, bool jumpPressed, bool jumpHeld)
+        public InputFrame(float move, bool jumpPressed, bool jumpHeld) : this(move, jumpPressed, jumpHeld, false)
+        {
+        }
+
+        public InputFrame(float move, bool jumpPressed, bool jumpHeld, bool dash)
         {
             Move = move;
             JumpPressed = jumpPressed;
             JumpHeld = jumpHeld;
+            Dash = dash;
         }
     }
 }

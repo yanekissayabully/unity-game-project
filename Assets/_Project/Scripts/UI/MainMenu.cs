@@ -27,6 +27,8 @@ namespace RewindHeist
         private GameObject _mainPanel;
         private GameObject _levelsPanel;
         private GameObject _settingsPanel;
+        private GameObject _shopPanel;
+        private Transform _canvas;
 
         private RectTransform[] _stars;
         private float[] _starSpeed;
@@ -53,6 +55,8 @@ namespace RewindHeist
             _mainPanel = BuildMainPanel(canvas.transform);
             _levelsPanel = BuildLevelsPanel(canvas.transform);
             _settingsPanel = SettingsPanel.Build(canvas.transform, () => Show(_mainPanel));
+            _canvas = canvas.transform;
+            _shopPanel = BuildShopPanel(_canvas);
 
             Show(_mainPanel);
         }
@@ -79,6 +83,7 @@ namespace RewindHeist
             _mainPanel.SetActive(panel == _mainPanel);
             _levelsPanel.SetActive(panel == _levelsPanel);
             _settingsPanel.SetActive(panel == _settingsPanel);
+            _shopPanel.SetActive(panel == _shopPanel);
         }
 
         // ---------------------------------------------------------------- animated background
@@ -234,10 +239,12 @@ namespace RewindHeist
             bool fresh = SaveSystem.HighestUnlocked <= 1 && SaveSystem.GetStars(0) == 0;
             string playText = fresh ? "PLAY" : "CONTINUE  (LEVEL " + (next + 1) + ")";
 
-            UiFactory.MakeButton(root, playText, new Vector2(0f, 90f), new Vector2(620f, 100f), () => LoadLevel(next), 44);
-            UiFactory.MakeButton(root, "LEVELS", new Vector2(0f, -30f), new Vector2(620f, 100f), () => Show(_levelsPanel), 44);
-            UiFactory.MakeButton(root, "SETTINGS", new Vector2(0f, -150f), new Vector2(620f, 100f), () => Show(_settingsPanel), 44);
-            UiFactory.MakeButton(root, "QUIT", new Vector2(0f, -270f), new Vector2(620f, 100f), Quit, 44);
+            UiFactory.MakeButton(root, playText, new Vector2(0f, 105f), new Vector2(620f, 88f), () => LoadLevel(next), 42);
+            UiFactory.MakeButton(root, "LEVELS", new Vector2(0f, 7f), new Vector2(620f, 88f), () => Show(_levelsPanel), 42);
+            Button shop = UiFactory.MakeButton(root, "SHOP", new Vector2(0f, -91f), new Vector2(620f, 88f), () => Show(_shopPanel), 42);
+            shop.GetComponentInChildren<Text>().color = UiFactory.AccentColor;
+            UiFactory.MakeButton(root, "SETTINGS", new Vector2(0f, -189f), new Vector2(620f, 88f), () => Show(_settingsPanel), 42);
+            UiFactory.MakeButton(root, "QUIT", new Vector2(0f, -287f), new Vector2(620f, 88f), Quit, 42);
 
             int stars = 0;
             for (int i = 0; i < LevelCatalog.Count; i++)
@@ -249,7 +256,9 @@ namespace RewindHeist
                 new Vector2(500f, 60f), TextAnchor.MiddleLeft, UiFactory.AccentColor);
             UiFactory.Label(root, "SHARDS  " + SaveSystem.ShardCount + " / " + LevelCatalog.ShardLevelCount, 34, new Vector2(-700f, 445f),
                 new Vector2(500f, 50f), TextAnchor.MiddleLeft, new Color(0.4f, 1f, 0.95f));
-            UiFactory.Label(root, "A/D move   SPACE jump   R rewind   T restart   ESC pause", 28, new Vector2(0f, 490f),
+            UiFactory.Label(root, "COINS  " + SaveSystem.Coins, 34, new Vector2(-700f, 400f),
+                new Vector2(500f, 50f), TextAnchor.MiddleLeft, UiFactory.AccentColor);
+            UiFactory.Label(root, "A/D move   SPACE jump   SHIFT dash   R rewind   T restart   ESC pause", 28, new Vector2(0f, 490f),
                 new Vector2(1400f, 50f), TextAnchor.MiddleCenter, new Color(0.6f, 0.65f, 0.78f));
             UiFactory.Label(root, "v1.0  solo project", 26, new Vector2(800f, 490f), new Vector2(300f, 50f),
                 TextAnchor.MiddleRight, new Color(0.5f, 0.55f, 0.65f));
@@ -267,20 +276,20 @@ namespace RewindHeist
             for (int i = 0; i < LevelCatalog.Count; i++)
             {
                 int index = i;
-                int column = i % 5;
-                int row = i / 5;
-                Vector2 position = new Vector2((column - 2) * 360f, 285f - row * 200f);
+                int column = i % 6;
+                int row = i / 6;
+                Vector2 position = new Vector2((column - 2.5f) * 305f, 285f - row * 200f);
                 bool unlocked = SaveSystem.IsUnlocked(i);
 
-                Button button = UiFactory.MakeButton(root, string.Empty, position, new Vector2(330f, 185f), () => LoadLevel(index));
+                Button button = UiFactory.MakeButton(root, string.Empty, position, new Vector2(290f, 185f), () => LoadLevel(index));
                 button.interactable = unlocked;
 
                 Text number = UiFactory.Label(button.transform, (i + 1).ToString(), 56, new Vector2(0f, 48f),
                     new Vector2(300f, 70f), TextAnchor.MiddleCenter, unlocked ? Color.white : new Color(1f, 1f, 1f, 0.35f));
                 number.fontStyle = FontStyle.Bold;
 
-                UiFactory.Label(button.transform, unlocked ? LevelCatalog.Names[i] : "LOCKED", 24, new Vector2(0f, 4f),
-                    new Vector2(310f, 40f));
+                UiFactory.Label(button.transform, unlocked ? LevelCatalog.Names[i] : "LOCKED", 22, new Vector2(0f, 4f),
+                    new Vector2(280f, 40f));
 
                 if (unlocked)
                 {
@@ -294,13 +303,86 @@ namespace RewindHeist
                 if (LevelCatalog.HasShard[i])
                 {
                     bool found = SaveSystem.HasShard(i);
-                    UiFactory.Label(button.transform, "SHARD", 20, new Vector2(115f, 66f), new Vector2(100f, 28f),
+                    UiFactory.Label(button.transform, "SHARD", 18, new Vector2(100f, 68f), new Vector2(100f, 28f),
                         TextAnchor.MiddleCenter, found ? new Color(0.4f, 1f, 0.95f) : new Color(0.5f, 0.55f, 0.62f));
                 }
             }
 
             UiFactory.MakeButton(root, "BACK", new Vector2(0f, -470f), new Vector2(400f, 90f), () => Show(_mainPanel));
             return root.gameObject;
+        }
+
+        // ---------------------------------------------------------------- shop
+
+        private GameObject BuildShopPanel(Transform parent)
+        {
+            RectTransform root = UiFactory.Panel(parent, "ShopPanel", UiFactory.PanelColor);
+            UiFactory.Label(root, "SHOP", 80, new Vector2(0f, 450f), new Vector2(1200f, 110f));
+            UiFactory.Label(root, "COINS  " + SaveSystem.Coins, 44, new Vector2(700f, 450f), new Vector2(500f, 70f),
+                TextAnchor.MiddleRight, UiFactory.AccentColor);
+            UiFactory.Label(root, "Earn coins: 10 per star, 25 per memory shard", 26, new Vector2(-640f, 450f), new Vector2(600f, 50f),
+                TextAnchor.MiddleLeft, new Color(0.7f, 0.8f, 0.95f));
+
+            ShopItem[] items = ShopCatalog.Items;
+            for (int i = 0; i < items.Length; i++)
+            {
+                ShopItem item = items[i];
+                int column = i % 4;
+                int row = i / 4;
+                Vector2 position = new Vector2((column - 1.5f) * 440f, 265f - row * 235f);
+                RectTransform card = UiFactory.Box(root, "Item_" + item.Id, position, new Vector2(415f, 215f), new Color(0.12f, 0.13f, 0.24f, 1f));
+
+                UiFactory.Box(card, "Swatch", new Vector2(-160f, 55f), new Vector2(56f, 56f), item.Color);
+                string kind = item.Kind == ShopKind.Gadget ? "GADGET" : item.Kind == ShopKind.Skin ? "SKIN" : "CLONE TRAIL";
+                UiFactory.Label(card, kind, 18, new Vector2(40f, 80f), new Vector2(300f, 28f), TextAnchor.MiddleLeft, new Color(0.6f, 0.65f, 0.8f));
+                UiFactory.Label(card, item.Name, 32, new Vector2(40f, 48f), new Vector2(300f, 44f), TextAnchor.MiddleLeft, Color.white);
+                UiFactory.Label(card, item.Description, 20, new Vector2(0f, -5f), new Vector2(390f, 56f), TextAnchor.MiddleCenter,
+                    new Color(0.8f, 0.85f, 0.95f));
+
+                bool owned = SaveSystem.Owns(item.Id);
+                bool equipped = (item.Kind == ShopKind.Skin && SaveSystem.Data.skin == item.Id) ||
+                                (item.Kind == ShopKind.Trail && SaveSystem.Data.trail == item.Id) ||
+                                (item.Kind == ShopKind.Gadget && owned);
+                string label;
+                if (equipped)
+                {
+                    label = item.Kind == ShopKind.Gadget ? "OWNED" : "EQUIPPED";
+                }
+                else if (owned)
+                {
+                    label = "EQUIP";
+                }
+                else
+                {
+                    label = "BUY  " + item.Price;
+                }
+
+                string id = item.Id;
+                Button button = UiFactory.MakeButton(card, label, new Vector2(0f, -70f), new Vector2(360f, 60f), () => OnShopItem(id), 28);
+                button.interactable = !equipped && (owned || SaveSystem.Coins >= item.Price);
+            }
+
+            UiFactory.MakeButton(root, "BACK", new Vector2(0f, -470f), new Vector2(400f, 90f), () => Show(_mainPanel));
+            return root.gameObject;
+        }
+
+        private void OnShopItem(string id)
+        {
+            if (SaveSystem.Owns(id))
+            {
+                SaveSystem.Equip(id);
+            }
+            else if (SaveSystem.Buy(id))
+            {
+                Fx.Confetti(Vector3.zero);
+            }
+
+            // rebuild the menu so prices, coins and buttons are up to date
+            Destroy(_shopPanel);
+            Destroy(_mainPanel);
+            _mainPanel = BuildMainPanel(_canvas);
+            _shopPanel = BuildShopPanel(_canvas);
+            Show(_shopPanel);
         }
 
         private static void LoadLevel(int index)

@@ -10,7 +10,7 @@ A solo 2D pixel-art puzzle-platformer for PC, made in Unity for the **Unity Game
 | **Platform** | PC (Windows build) |
 | **Engine** | Unity 6000.6.1f1, Universal 2D |
 | **Team** | Solo project |
-| **Content** | 20 levels in 3 worlds, 12 mechanics (plates, levers, pulse buttons, lasers, blinking lasers, guards, jump pads, spikes, portals, phase platforms, crumbling blocks, rising acid), hidden memory shards, 1 unlockable gadget, 3-star ranking |
+| **Content** | 23 levels in 4 worlds, 13 mechanics (plates, levers, pulse buttons, lasers, blinking lasers, smart guards, security cameras, jump pads, spikes, portals, phase platforms, crumbling blocks, rising acid), a shop with a dash gadget and skins, hidden memory shards, 1 unlockable gadget, 3-star ranking |
 
 ---
 
@@ -97,7 +97,7 @@ Play your run: move, jump, stand on plates, grab the gem
 
 ## 5. UI, menus and settings
 
-- **Main menu:** animated title screen (the hero runs, his ghost clone follows), Play / Continue, Level select (20 cards with stars, best time, shard marks and locked levels), Settings, Quit.
+- **Main menu:** animated title screen (the hero runs, his ghost clone follows), Play / Continue, Level select (23 cards with stars, best time, shard marks and locked levels), Settings, Quit.
 - **HUD:** clones used / available, loop timer, level name, controls hint.
 - **Pause menu (`Esc`):** Resume, Restart level, Settings, Main menu.
 - **Result screen:** stars, time, best time, clones used, next level / restart / menu.
@@ -134,7 +134,7 @@ The canvas uses `Canvas Scaler → Scale With Screen Size` and centered anchors,
 | `SaveSystem`, `GameSettings`, `LevelCatalog`, `GameEvents` | Saved data, settings, level names, small event hub |
 | `AudioManager`, `CameraShake` | Generated sound and music, screen shake |
 | `DevAutoplay` (editor only) | Test bot that plays the intended solution of every level |
-| `RewindHeistBuilder` (Editor) | Builds the 20 levels and the menu from ASCII maps, sets the build settings, makes the Windows build |
+| `RewindHeistBuilder` (Editor) | Builds the 23 levels and the menu from ASCII maps, sets the build settings, makes the Windows build |
 
 ### Folder structure
 ```
@@ -166,7 +166,7 @@ C# with `RewindHeist` namespace, one class per file, `_camelCase` private fields
 | Visuals | Pixel art, tilemap levels, animated characters, laser pulse, screen shake |
 | UI | Main menu, level select, HUD, pause menu, result screen, scaling canvas |
 | Settings | Volumes, fullscreen, window size, screen shake, saved between sessions |
-| Content | 20 levels, 12 mechanics (levers, pulse buttons, crumbling blocks, rising acid, lasers, blinking lasers, guards, jump pads, spikes, portals, phase platforms), memory shards, multi-plate doors, up to 3 clones, 1 unlockable gadget |
+| Content | 23 levels, 13 mechanics (smart guards, security cameras, levers, pulse buttons, crumbling blocks, rising acid, lasers, blinking lasers, guards, jump pads, spikes, portals, phase platforms), memory shards, multi-plate doors, up to 3 clones, 1 unlockable gadget |
 | Build | Windows (PC) build |
 | Project structure | `Assets/_Project/...` folders above |
 | Code style | Conventions above |
@@ -191,7 +191,7 @@ C# with `RewindHeist` namespace, one class per file, `_camelCase` private fields
 - In the main menu press **F9** to unlock all levels and the double jump gadget.
 - Close and start the game again to check that progress, stars and settings are saved.
 - Resize the window or change its size in Settings to check that the UI adapts.
-- `Rewind Heist → Run Autoplay Test` in the Unity menu starts a bot that plays the intended solution of all 20 levels (and checks the hidden shards) and writes `PASSED` / `FAILED` lines to `build_log.txt` (editor-only, it is not part of the build).
+- `Rewind Heist → Run Autoplay Test` in the Unity menu starts a bot that plays the intended solution of all 23 levels (and checks the hidden shards); `autoplay_from.txt` with a level number starts it at that level and writes `PASSED` / `FAILED` lines to `build_log.txt` (editor-only, it is not part of the build).
 
 ---
 
@@ -240,7 +240,29 @@ World 3 adds mechanics that only make sense with a time loop: what your past sel
 
 New scripts: `CrumbleBlock.cs`, `RisingAcid.cs`. `PressurePlate.cs` got a `PlateMode` (Hold / Lever / Pulse); levers and pulse buttons reset on `TimeLoopManager.LoopReset`, so every loop is the same for the player and the clones. In the level builder a level sets them with `PlateModes = "a:L,b:P2"` and `AcidDelay` / `AcidSpeed`; `k` in a map is a crumbling block.
 
-## 14. Game feel and polish
+## 14. World 4: security, and the shop
+
+**Smart guards** (`Guard.cs`, a small state machine: Patrol, Alert, Chase, Search, Return):
+- a vision cone in front of them (drawn in the level); walls block their view, they cannot see you on a higher ledge;
+- "!" when they spot someone, then they chase; when they lose the target they walk to where they last saw it, look around ("?") and go back to the patrol;
+- they never walk off ledges or through walls and stay inside a leash area;
+- they chase **clones** too, so a clone is a decoy that keeps a guard busy (only the live player gets caught).
+
+**Security cameras** (`SecurityCamera.cs`): hang from the ceiling and sweep left and right (driven by the loop timer). If the beam stays on the live player for 0.2 s, the alarm resets the run. Walls and clones block the beam, so you can hide in shadows or behind your past self.
+
+| # | Level | Idea |
+|---|-------|------|
+| 21 | EYES UP | Camera sweep. Wait in the shadow, run to the cover in the middle, wait again, then run for the door. |
+| 22 | DECOY | A fast guard in a low tunnel. Let him chase you into the pit; next loop your clone is the bait while you hide on a ledge and sneak behind him. |
+| 23 | NIGHT SHIFT | Camera first, then a guard to jump over. |
+
+**Shop** (`ShopCatalog.cs`, main menu → SHOP): coins are earned with stars (10) and memory shards (25), see `SaveSystem.Coins`.
+- **Rocket Dash** gadget: SHIFT dashes forward, once per jump. It is a normal input (`InputFrame.Dash`), so clones replay it.
+- **Skins**: the suit of the player sprite is recoloured at runtime (`SkinRecolor.cs`).
+- **Clone trails**: the colour of the clone afterimage.
+Purchases are saved with the progress.
+
+## 15. Game feel and polish
 
 - **Particles** (`Fx.cs`): bursts when a gem is taken, a plate is pressed, a pad launches, a clone is born, the player is caught or the level is won (confetti).
 - **Clone trail:** clones leave a fading purple afterimage while they move.

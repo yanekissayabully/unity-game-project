@@ -11,6 +11,10 @@ namespace RewindHeist
         public int[] stars = new int[LevelCatalog.Count];
         public float[] bestTimes = new float[LevelCatalog.Count];
         public bool[] shards = new bool[LevelCatalog.Count];
+        public int spent;
+        public string owned = "";
+        public string skin = ShopCatalog.DefaultSkin;
+        public string trail = ShopCatalog.DefaultTrail;
     }
 
     /// <summary>
@@ -109,6 +113,74 @@ namespace RewindHeist
             Save();
         }
 
+        // ---------------------------------------------------------------- shop
+
+        /// <summary>Coins are earned with stars (10 each) and memory shards (25 each).</summary>
+        public static int CoinsEarned
+        {
+            get
+            {
+                int total = 0;
+                for (int i = 0; i < LevelCatalog.Count; i++)
+                {
+                    total += Data.stars[i] * 10 + (Data.shards[i] ? 25 : 0);
+                }
+
+                return total;
+            }
+        }
+
+        public static int Coins => Mathf.Max(0, CoinsEarned - Data.spent);
+
+        public static bool Owns(string id)
+        {
+            ShopItem item = ShopCatalog.Find(id);
+            if (item != null && item.Price == 0)
+            {
+                return true;
+            }
+
+            return ("," + Data.owned + ",").Contains("," + id + ",");
+        }
+
+        public static bool Buy(string id)
+        {
+            ShopItem item = ShopCatalog.Find(id);
+            if (item == null || Owns(id) || Coins < item.Price)
+            {
+                return false;
+            }
+
+            Data.spent += item.Price;
+            Data.owned = string.IsNullOrEmpty(Data.owned) ? id : Data.owned + "," + id;
+            Equip(id);
+            return true;
+        }
+
+        public static void Equip(string id)
+        {
+            ShopItem item = ShopCatalog.Find(id);
+            if (item == null || !Owns(id))
+            {
+                return;
+            }
+
+            if (item.Kind == ShopKind.Skin)
+            {
+                Data.skin = id;
+            }
+            else if (item.Kind == ShopKind.Trail)
+            {
+                Data.trail = id;
+            }
+
+            Save();
+        }
+
+        public static Color SkinColor => ShopCatalog.ColorOf(Data.skin, Color.white);
+
+        public static Color TrailColor => ShopCatalog.ColorOf(Data.trail, new Color(0.7f, 0.5f, 1f));
+
         public static bool IsUnlocked(int level)
         {
             return level < Data.highestUnlocked;
@@ -165,6 +237,16 @@ namespace RewindHeist
             }
 
             _data.highestUnlocked = Mathf.Clamp(_data.highestUnlocked, 1, LevelCatalog.Count);
+            _data.owned ??= string.Empty;
+            if (string.IsNullOrEmpty(_data.skin))
+            {
+                _data.skin = ShopCatalog.DefaultSkin;
+            }
+
+            if (string.IsNullOrEmpty(_data.trail))
+            {
+                _data.trail = ShopCatalog.DefaultTrail;
+            }
         }
     }
 }
